@@ -20,6 +20,7 @@
     l: ["Welcome to Justin OS. Double-click things!", "Drag the windows around — it's your desk now.", "Try the dock down there. Every icon is a world.", "Voice mode reads Justin's bio out loud."],
     m: ["All aboard! Stamp your ticket first.", "Next stop: the worlds. Mind the gap.", "I'm sitting in the last car. Wave!", "Final stop: say hi to Justin."],
     n: ["Late night at Justin's desk. Shh.", "Double-click the icons — they're worlds.", "Put the CD in. Trust me.", "The stars move if you move."],
+    o: ["Run, jump, collect worlds!", "Hit the crates from below.", "Pixel rides along. Free of charge."],
     f: ["Those are Justin's glasses. Don't drop them!", "They land in his hand. Smooth.", "Scroll — they turn all the way round.", "Hover a card to wipe the glass.", "Swiss grid. Very serious. I'm not.", "Start a world with Justin!"],
   }[page] || [];
   const EGG = 'psst… type P-I-X-E-L';
