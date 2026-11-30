@@ -5,18 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Justin Massion — Tonight at the Playset Cinema (Concept P)</title>
 <meta name="description" content="Justin Massion's portfolio as a night at his cinema: six screenings, from meet-the-director to a multiplayer feature where every seat is a controller, and a box office to say hello.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Justin Massion — Tonight at the Playset Cinema">
+<meta property="og:description" content="An Imagineer's portfolio in six screenings. Take a seat: every seat is a controller.">
+<meta property="og:image" content="../assets/img/playset-cinema-hall.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+/* flat layer type scale: 12 / 14 / 26 */
 :root{
-  --bg:#0b0706;--ink:#f3e9dc;--ink2:rgba(243,233,220,.62);--ink3:rgba(243,233,220,.38);
-  --accent:#f0894a;--accent2:#ffb27a;--velvet:#a3242d;--mint:#8ff0cf;
-  --glass:rgba(22,14,11,.58);--line:rgba(255,232,205,.12);--line2:rgba(255,232,205,.2);
-  --paper:#f3e8d2;--paper-ink:#2a2017;--pen:#2b3d97;
-  --serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
-  --edge:44px;
+  --bg:#0b0706;--ink:#f3e9dc;--ink2:rgba(243,233,220,.74);--ink3:rgba(243,233,220,.56);
+  --accent:#f0894a;--accent2:#ffb27a;--line:rgba(255,232,205,.14);
+  --glass:rgba(20,13,10,.62);--paper:#f3e8d2;--paper-ink:#2a2017;--brick:#a8401f;--pen:#2b3d97;
+  --serif:'Instrument Serif',Georgia,serif;--body:Fraunces,Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -24,192 +28,212 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 body{font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-.fallback{position:fixed;inset:0;background:#0b0706 url(../assets/img/playset-cinema-hall.webp) center/cover no-repeat;opacity:.55}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
 
-/* atmosphere overlays */
-.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 75% 70% at 50% 46%,transparent 52%,rgba(5,3,2,.62) 100%)}
-.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.07;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
+/* the 3D stage: WebGL below, CSS3D (real HTML in the hall) above */
+#stage{position:fixed;inset:0;overflow:hidden;background:#070404}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#c3{position:absolute;inset:0;pointer-events:none}
+#c3 *{pointer-events:none}
+#c3 .w,#c3 .w *{pointer-events:auto}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(5,3,2,.55) 100%)}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.055;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.cur-pointer #gl{cursor:pointer}.cur-no #gl{cursor:not-allowed}
+.fallback{position:absolute;inset:0;background:#0b0706 url(../assets/img/playset-cinema-hall.webp) center/cover no-repeat;opacity:.6}
 
-/* film strip edges */
-.strip{position:fixed;top:0;bottom:0;width:var(--edge);z-index:5;pointer-events:none;background:linear-gradient(90deg,#050302,#0d0806 50%,#050302);
-  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 120px),transparent);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 120px),transparent);overflow:hidden}
-.strip.l{left:0;border-right:1px solid rgba(255,232,205,.07)}
-.strip.r{right:0;border-left:1px solid rgba(255,232,205,.07)}
-.strip .run{position:absolute;left:0;right:0;top:-160px;bottom:-160px;animation:run 6s linear infinite}
-.paused .strip .run{animation-play-state:paused}
-@keyframes run{to{transform:translateY(160px)}}
-.strip .holes{position:absolute;top:0;bottom:0;width:8px;background-image:linear-gradient(180deg,rgba(243,226,200,.16) 0,rgba(243,226,200,.16) 11px,transparent 11px);background-size:8px 20px;border-radius:2px}
-.strip.l .holes{left:7px}.strip.r .holes{right:7px}
-.strip .lbl{position:absolute;font:500 8.5px/1 var(--mono);letter-spacing:.18em;color:rgba(243,233,220,.34);writing-mode:vertical-rl;white-space:nowrap}
-.strip.l .lbl{left:22px}.strip.r .lbl{right:22px;transform:rotate(180deg)}
-.strip .lbl::before{content:'';display:inline-block;width:5px;height:5px;margin-bottom:8px;border:1px solid rgba(240,137,74,.6);border-radius:1px}
-.strip .tick{position:absolute;left:18px;right:4px;height:1px;background:rgba(243,233,220,.08)}
+/* loading */
+#loader{position:fixed;inset:0;z-index:290;display:grid;place-items:center;background:radial-gradient(ellipse 60% 50% at 50% 45%,#22160f,#090605 75%);transition:opacity .7s}
+#loader.done{opacity:0;pointer-events:none}
+#loader div{text-align:center}
+#loader strong{display:block;font:400 26px/1 var(--serif);color:var(--ink)}
+#loader span{display:block;margin:10px 0 18px;font:500 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+#loader i{display:block;width:180px;height:2px;margin:0 auto;background:rgba(255,232,205,.12);border-radius:2px;overflow:hidden}
+#loader b{display:block;height:100%;width:8%;background:var(--accent2);transition:width .4s}
 
-/* top bar */
-.top{position:fixed;top:0;left:var(--edge);right:var(--edge);z-index:20;display:flex;align-items:center;gap:18px;padding:18px 22px 0;pointer-events:none}
+/* flat chrome: wordmark, screening dots, contact */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:16px;padding:18px 24px 0;pointer-events:none}
 .top>*{pointer-events:auto}
-.mark{font:400 27px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.mark{font:400 26px/1 var(--serif);text-decoration:none;white-space:nowrap;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .mark i{font-style:italic;color:var(--accent2)}
-.sub{font:500 10px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);border-left:1px solid var(--line2);padding-left:18px;white-space:nowrap}
+.dots{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:44px;padding:0 6px 0 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dots ol{display:flex;gap:4px;margin:0;padding:0;list-style:none}
+.dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:600 12px/1 var(--mono);color:var(--ink3);transition:background .25s,color .25s}
+.dot:hover{color:var(--ink);background:rgba(255,240,220,.08)}
+.dot[aria-current]{background:var(--accent);color:#1a0f09}
+.dot-t{min-width:170px;font:500 14px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.read{height:32px;padding:0 14px;border-radius:99px;background:var(--paper);color:var(--paper-ink);font:600 12px/1 var(--sans);white-space:nowrap}
+.read:hover{background:#fff6e6}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:10px}
-.live{display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--ink2);white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font:500 12px/1 var(--mono);color:var(--ink2);white-space:nowrap;transition:opacity .4s}
 .live b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.live i{width:7px;height:7px;border-radius:50%;background:#ff5a43;box-shadow:0 0 0 0 rgba(255,90,67,.6);animation:rec 1.8s infinite}
-@keyframes rec{70%{box-shadow:0 0 0 7px rgba(255,90,67,0)}100%{box-shadow:0 0 0 0 rgba(255,90,67,0)}}
-.contact{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;background:var(--ink);color:#1a110c;text-decoration:none;font:600 12.5px/1 var(--sans);white-space:nowrap;transition:background .25s}
+.live i{width:7px;height:7px;border-radius:50%;background:#ff5a43;animation:rec 1.8s infinite}
+@keyframes rec{50%{opacity:.35}}
+body:not(.s-playset) .live{opacity:0;pointer-events:none}
+.contact{display:inline-flex;align-items:center;height:32px;padding:0 16px;border-radius:99px;background:var(--ink);color:#1a110c;text-decoration:none;font:600 14px/1 var(--sans)}
 .contact:hover{background:var(--accent2)}
-
-/* caption */
-.caption{position:fixed;left:calc(var(--edge) + 22px);top:134px;z-index:12;max-width:430px;pointer-events:none;transition:opacity .6s,transform .6s}
-.kick{margin:0 0 12px;font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-.caption h1{margin:0;font:400 clamp(28px,2.55vw,38px)/1.06 var(--serif);letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.6)}
-.caption h1 em{font-style:italic;color:var(--accent2)}
-.hint{margin:14px 0 0;font:400 13px/1.5 var(--sans);color:var(--ink2);text-shadow:0 1px 12px rgba(0,0,0,.8)}
-.is-seated .caption{opacity:0;transform:translateY(-8px)}
-
-/* glass card */
-.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,240,220,.06)}
-
-/* seat map */
-.map{position:fixed;left:calc(var(--edge) + 22px);bottom:76px;z-index:14;width:372px;padding:16px 16px 12px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
-.map-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.map-h h2{margin:0;font:400 22px/1 var(--serif)}
-.map-h small{font:500 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
-.map-h .sp{flex:1}
-.ghost{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line2);font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink2);transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
-.ghost:hover{background:rgba(255,240,220,.08);color:var(--ink)}
-.ghost svg{width:12px;height:12px}
-.map-toggle{width:28px;padding:0;justify-content:center}
-.map svg.seats{display:block;width:100%;height:auto;user-select:none;touch-action:manipulation}
-.seats .s{cursor:pointer;transition:fill .2s}
-.seats .s.free{fill:#9c2a33;stroke:rgba(255,190,160,.35);stroke-width:.8}
-.seats .s.free:hover,.seats .s.hov{fill:var(--accent2);stroke:#fff}
-.seats .s.taken{fill:rgba(243,233,220,.13);cursor:not-allowed}
-.seats .s.sel{fill:var(--accent);stroke:#fff;stroke-width:1.2}
-.seats .rl{font:500 7.5px var(--mono);fill:rgba(243,233,220,.36)}
-.seats .scr{font:500 7px var(--mono);letter-spacing:.3em;fill:rgba(243,233,220,.5)}
-.legend{display:flex;gap:14px;align-items:center;margin-top:4px;font:500 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.legend .sel-name{margin-left:auto;color:var(--ink2);text-transform:none;letter-spacing:.02em}
-.map.min .map-body{display:none}
-.map .peek{display:none;font:500 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
-.map.min .peek{display:inline}
-.map.min .map-h{margin:0}
-.map.min{width:auto}
-
-/* seated chip */
-.chip{position:fixed;top:128px;left:50%;z-index:16;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:99px;transform:translate(-50%,-12px);opacity:0;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.2,1)}
-.chip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.chip .tk{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
-.chip .tk b{color:var(--ink);font-weight:600}
-.chip .tk em{font-style:normal;color:var(--accent)}
-
-/* ticket */
-.ticket{position:fixed;right:calc(var(--edge) + 48px);top:50%;z-index:30;width:470px;display:flex;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));transform:translateY(-50%);pointer-events:none}
-.ticket.on{pointer-events:auto}
-.ticket .slot{position:absolute;left:-14px;right:-14px;top:-7px;height:8px;border-radius:6px;background:#070404;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,230,200,.08);opacity:0;transition:opacity .3s}
-.ticket.on .slot{opacity:1}
-.ticket.tear .slot{opacity:0}
-.t-body{display:flex;width:100%;clip-path:inset(0 0 100% 0);transform:translateY(-30px)}
-.ticket.on .t-body{animation:print 1.05s cubic-bezier(.3,.7,.2,1) forwards}
-@keyframes print{0%{clip-path:inset(0 0 100% 0);transform:translateY(-30px) rotate(0)}70%{clip-path:inset(0 0 0 0);transform:translateY(4px) rotate(.4deg)}100%{clip-path:inset(0 0 0 0);transform:translateY(0) rotate(-.6deg)}}
-.t-main,.t-stub{position:relative;background:var(--paper);color:var(--paper-ink);
-  background-image:radial-gradient(rgba(120,90,50,.07) 1px,transparent 1.2px),linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.03));background-size:5px 5px,100% 100%}
-.t-main{flex:1;padding:20px 22px 20px 24px;border-radius:12px 0 0 12px;
-  -webkit-mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top right/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom right/100% 51% no-repeat;
-  mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top right/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom right/100% 51% no-repeat}
-.t-stub{width:104px;border-radius:0 12px 12px 0;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  border-left:2px dashed rgba(42,32,23,.28);
-  -webkit-mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat;
-  mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat}
-.t-top{display:flex;justify-content:space-between;font:600 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(42,32,23,.55)}
-.t-main h3{margin:14px 0 2px;font:400 40px/.95 var(--serif);letter-spacing:-.01em}
-.t-main h3 em{font-style:italic;color:#b4482a}
-.pres{margin:0 0 16px;font:italic 400 16px/1.2 var(--serif);color:rgba(42,32,23,.7)}
-.t-grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 22px;padding:12px 0;border-top:1px solid rgba(42,32,23,.16);border-bottom:1px solid rgba(42,32,23,.16)}
-.t-grid small{display:block;font:600 8.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(42,32,23,.5);margin-bottom:6px}
-.t-grid b{font:500 22px/1 var(--mono);letter-spacing:-.02em}
-.t-foot{display:flex;align-items:center;gap:12px;margin-top:16px}
-.enter{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px 0 20px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 13.5px/1 var(--sans);box-shadow:0 10px 20px -10px rgba(30,20,10,.8);transition:background .25s,transform .2s}
-.enter:hover{background:#b4482a}
-.enter span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#1e1510;font-size:13px}
-.t-fine{font:500 8.5px/1.4 var(--mono);letter-spacing:.08em;color:rgba(42,32,23,.45);text-transform:uppercase}
-.doodle{position:absolute;right:14px;top:30px;width:94px;height:64px;pointer-events:none}
-.doodle path{fill:none;stroke:var(--pen);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300)}
-.ticket.on .doodle path{animation:ink 1.2s .9s ease-out forwards}
-.ticket.on .doodle path:nth-child(2){animation-delay:1.25s}.ticket.on .doodle path:nth-child(3){animation-delay:1.5s}.ticket.on .doodle path:nth-child(4){animation-delay:1.7s}
-@keyframes ink{to{stroke-dashoffset:0}}
-.stub-v{writing-mode:vertical-rl;transform:rotate(180deg);font:600 9px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;color:rgba(42,32,23,.55)}
-.stub-seat{font:400 36px/1 var(--serif);color:#b4482a}
-.barcode{width:60px;height:46px;background:repeating-linear-gradient(90deg,#2a2017 0 1.5px,transparent 1.5px 3px,#2a2017 3px 5px,transparent 5px 6px,#2a2017 6px 6.8px,transparent 6.8px 9px);opacity:.78}
-.ticket.tear .t-main{animation:tear .75s cubic-bezier(.5,0,.6,1) forwards}
-.ticket.tear .t-stub{animation:stubout .6s .35s ease-in forwards}
-@keyframes tear{30%{transform:rotate(-2.5deg) translate(-6px,-4px)}100%{transform:rotate(-9deg) translate(-60px,-120px);opacity:0}}
-@keyframes stubout{to{transform:translateY(40px) rotate(6deg);opacity:0}}
-
-/* your laptop */
-.laptop{position:fixed;right:calc(var(--edge) + 22px);bottom:82px;z-index:18;width:384px;transform:translateY(30px) scale(.97);opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .45s;transform-origin:50% 100%}
-.laptop.on{transform:none;opacity:1;pointer-events:auto}
-.lap-scr{position:relative;padding:14px;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#1d1512,#120c0a);border:1px solid rgba(255,232,205,.14);box-shadow:0 0 0 5px #0a0706,0 0 0 6px rgba(255,232,205,.1),0 40px 60px -30px rgba(0,0,0,.9),0 0 60px -20px rgba(143,240,207,.22)}
-.lap-scr::before{content:'';position:absolute;top:-9px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#2a201b}
-.lap-base{height:12px;margin:5px -22px 0;border-radius:2px 2px 14px 14px;background:linear-gradient(180deg,#2a201b,#140e0b);box-shadow:0 16px 24px -10px rgba(0,0,0,.8)}
-.lap-base::after{content:'';display:block;width:70px;height:4px;margin:0 auto;border-radius:0 0 6px 6px;background:#0c0807}
-.lap-h{display:flex;align-items:center;gap:8px;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
-.lap-h i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
-.lap-h .prog{margin-left:auto;color:var(--ink)}
-.lap-bar{height:3px;margin:10px 0 12px;border-radius:3px;background:rgba(255,240,220,.08);overflow:hidden}
-.lap-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--mint),#fff2c9);box-shadow:0 0 12px var(--mint);transition:width .5s cubic-bezier(.2,.9,.2,1)}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.act{position:relative;display:flex;align-items:center;gap:11px;min-height:62px;padding:10px 12px;border-radius:12px;text-align:left;
-  background:linear-gradient(180deg,#2b211c,#211915);border:1px solid rgba(255,232,205,.1);
-  box-shadow:0 4px 0 #0c0807,0 8px 14px -6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,220,.09);transform:translateY(0);transition:transform .08s,box-shadow .08s,background .2s}
-.act:hover{background:linear-gradient(180deg,#352821,#271d18)}
-.act:active,.act.down{transform:translateY(3px);box-shadow:0 1px 0 #0c0807,0 3px 8px -4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,220,.06)}
-.act .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:radial-gradient(circle at 50% 35%,rgba(143,240,207,.25),rgba(143,240,207,.04));border:1px solid rgba(143,240,207,.22)}
-.act .ic svg{width:22px;height:22px}
-.act .ic img{width:34px;height:26px;object-fit:contain}
-.act[data-a=light] .ic{background:radial-gradient(circle at 50% 35%,rgba(255,207,107,.3),rgba(255,207,107,.04));border-color:rgba(255,207,107,.28)}
-.act[data-a=cheer] .ic{background:radial-gradient(circle at 50% 35%,rgba(240,137,74,.3),rgba(240,137,74,.04));border-color:rgba(240,137,74,.3)}
-.act b{display:block;font:600 13px/1.15 var(--sans);color:var(--ink)}
-.act small{display:block;margin-top:3px;font:500 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
-.act kbd{position:absolute;top:8px;right:9px;font:500 9px/1 var(--mono);color:var(--ink3)}
-.act.cool{opacity:.65}
-.feed{margin:12px 2px 0;min-height:44px;font:400 11.5px/1.45 var(--sans);color:var(--ink2)}
-.feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fin .4s ease-out}
-.feed div:first-child{color:var(--ink)}
-.feed b{font-weight:600}
-@keyframes fin{from{opacity:0;transform:translateY(5px)}}
-
-/* floating name tags */
-.tags{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
-.tag{position:absolute;left:0;top:0;opacity:0;padding:6px 10px 6px 8px;border-radius:99px;background:rgba(18,12,9,.72);border:1px solid rgba(255,232,205,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 11px/1 var(--sans);white-space:nowrap;color:var(--ink2);display:flex;align-items:center;gap:7px;will-change:transform,opacity}
-.tag b{color:var(--ink);font-weight:600}
-.tag i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--mint));box-shadow:0 0 8px var(--c,var(--mint))}
-
-/* now screening */
-.now{position:fixed;left:calc(var(--edge) + 22px);bottom:18px;z-index:15;display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 16px;border-radius:99px;white-space:nowrap}
-.now .ns{display:inline-flex;align-items:center;gap:8px;font:600 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-.now .ns i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-.paused .now .ns i{background:var(--ink3);box-shadow:none}
-.now .tt{font:italic 400 19px/1 var(--serif);color:var(--ink)}
-.now .sep{width:1px;height:16px;background:var(--line2)}
-.now .tc{font:500 11.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:92px}
-.pp{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#1a110c}
-.pp svg{width:11px;height:11px}
-.now .scr{font:500 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--ink3);text-transform:uppercase;padding-right:8px}
-
-.toast{position:fixed;left:50%;top:184px;z-index:40;transform:translate(-50%,-8px);padding:10px 16px;border-radius:99px;font:500 12.5px/1 var(--sans);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+.ui{transition:opacity .8s ease}
+.intro .ui{opacity:0!important}
+.toast{position:fixed;left:50%;top:76px;z-index:40;transform:translate(-50%,-8px);padding:10px 16px;border-radius:99px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:500 14px/1.3 var(--sans);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.cursor-seat #gl{cursor:pointer}
-.cursor-no #gl{cursor:not-allowed}
+.tags{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;opacity:0;padding:6px 11px 6px 9px;border-radius:99px;background:rgba(18,12,9,.74);border:1px solid rgba(255,232,205,.16);font:500 12px/1 var(--sans);white-space:nowrap;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tag b{color:var(--ink);font-weight:600}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--c,#8ff0cf)}
+.exit3d,.take{display:none}
 
-/* UI reveal after intro */
-.ui{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
-.intro .ui{opacity:0!important;transform:translateY(10px)}
-.intro .caption{transform:translateY(10px)}
+/* ---------- in-world panels (CSS3D: real HTML placed in the hall) ---------- */
+.w{pointer-events:auto;-webkit-font-smoothing:antialiased;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* marquee letterboard */
+.w-mq{width:1400px;height:210px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;align-items:center;padding:14px 26px;font:700 40px/1 var(--mono);letter-spacing:.02em}
+.w-mq button{display:flex;gap:2px;justify-content:center;align-items:center;height:76px;border-radius:6px;color:#e9e1d2;transition:background .3s}
+.w-mq button:hover{background:rgba(255,240,220,.06)}
+.w-mq .lt{display:inline-block;min-width:.64em;text-align:center;opacity:.5;transition:color .4s,opacity .4s,text-shadow .4s}
+.w-mq .sp{min-width:.4em}
+.w-mq .n{color:#a99f90;margin-right:12px}
+.w-mq button.on .lt{opacity:1;color:#ffd9a6;text-shadow:0 0 14px rgba(255,170,90,.95),0 0 34px rgba(255,140,60,.6)}
+.w-mq .lt.flip{animation:flip .5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+/* brass plaque (engraved) */
+.w-plq{width:700px;height:778px;padding:56px 54px 40px;color:#2c1b0a;text-shadow:0 1px 0 rgba(255,236,190,.45)}
+.w-plq .in{transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.w-plq.swap .in{opacity:0;transform:translateY(16px)}
+.w-plq .k{margin:0 0 18px;font:600 22px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#5a3a18}
+.w-plq h2{margin:0 0 26px;font:400 70px/.98 var(--serif);letter-spacing:-.01em}
+.w-plq h2 em{font-style:italic}
+.w-plq dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:0 0 26px;padding:18px 0;border-top:2px solid rgba(60,38,14,.35);border-bottom:2px solid rgba(60,38,14,.35)}
+.w-plq dt{font:600 20px/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5a3a18}
+.w-plq dd{margin:0;font:500 24px/1.4 var(--sans)}
+.w-plq p{margin:0;font:400 27px/1.48 var(--body)}
+.w-plq .tip{position:absolute;left:54px;bottom:28px;font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6b4a24}
+/* seating chart on the easel */
+.w-chart{width:900px;height:660px;padding:34px 30px 24px;background:#f1e5cd;color:var(--paper-ink);border-radius:8px;box-shadow:inset 0 0 0 10px rgba(255,255,255,.35),inset 0 0 0 12px rgba(42,32,23,.15)}
+.w-chart h3{margin:0;text-align:center;font:400 54px/1 var(--serif)}
+.w-chart h3 em{color:var(--brick)}
+.w-chart p{margin:10px 0 0;text-align:center;font:600 20px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(42,32,23,.62)}
+.w-chart svg{display:block;width:840px;height:auto;margin:6px auto 0;touch-action:manipulation}
+.w-chart .s{cursor:pointer;transition:fill .2s}
+.w-chart .s.free{fill:#a3242d}
+.w-chart .s.free:hover,.w-chart .s.hov{fill:var(--accent)}
+.w-chart .s.taken{fill:rgba(42,32,23,.2);cursor:not-allowed}
+.w-chart .s.sel{fill:var(--accent);stroke:#2a2017;stroke-width:1.4}
+.w-chart .rl{font:600 8px var(--mono);fill:rgba(42,32,23,.55)}
+.w-chart .scr{font:600 7.5px var(--mono);letter-spacing:.3em;fill:rgba(42,32,23,.65)}
+.w-chart .lg{display:flex;justify-content:center;gap:28px;margin-top:4px;font:600 19px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(42,32,23,.62)}
+.w-chart .lg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:9px;vertical-align:-1px}
+/* paper ticket from the dispenser */
+.w-tk{width:560px;height:236px;display:flex;transform-style:preserve-3d;color:var(--paper-ink);filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.w-tk .tm,.w-tk .ts{position:relative;background:#f4ead6;background-image:radial-gradient(rgba(120,90,50,.08) 1px,transparent 1.2px),linear-gradient(180deg,rgba(255,255,255,.4),rgba(0,0,0,.05));background-size:5px 5px,100% 100%}
+.w-tk .tm{flex:1;padding:20px 22px 18px 24px;border-radius:10px 0 0 10px}
+.w-tk .ts{width:118px;padding:18px 10px;border-left:2px dashed rgba(42,32,23,.3);border-radius:0 10px 10px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transform-origin:0 50%;transform:rotateY(-14deg);background-image:radial-gradient(rgba(120,90,50,.08) 1px,transparent 1.2px),linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.2))}
+.w-tk .tt{display:flex;justify-content:space-between;padding:0;font:600 15px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(42,32,23,.6)}
+.w-tk h3{margin:12px 0 2px;font:400 44px/.95 var(--serif)}
+.w-tk h3 em{color:var(--brick)}
+.w-tk .pr{margin:0 0 12px;font:italic 400 18px/1.2 var(--body);color:rgba(42,32,23,.72)}
+.w-tk .gr{display:flex;gap:22px;align-items:flex-end}
+.w-tk .gr small{display:block;margin-bottom:5px;font:600 15px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(42,32,23,.55)}
+.w-tk .gr b{font:600 24px/1 var(--mono)}
+.w-tk .en{margin-left:auto;height:44px;padding:0 18px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 15px/1 var(--sans)}
+.w-tk .en:hover{background:var(--brick)}
+.w-tk .sv{writing-mode:vertical-rl;transform:rotate(180deg);font:600 15px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(42,32,23,.55)}
+.w-tk .ss{font:400 40px/1 var(--serif);color:var(--brick)}
+.w-tk .bc{width:70px;height:40px;background:repeating-linear-gradient(90deg,#2a2017 0 2px,transparent 2px 4px,#2a2017 4px 6px,transparent 6px 7px,#2a2017 7px 8px,transparent 8px 11px);opacity:.75}
+.w-tk svg.dd{position:absolute;right:16px;top:44px;width:76px;height:52px}
+.w-tk svg.dd path{fill:none;stroke:var(--pen);stroke-width:1.6;stroke-linecap:round}
+/* the laptop on your knees */
+.w-lap{width:640px;height:402px;padding:22px 24px;background:radial-gradient(ellipse at 50% 0%,#1d2a2a,#0d1212 70%);color:#e9f4ef;border-radius:6px;font-family:var(--sans)}
+.w-lap .hd{display:flex;align-items:center;gap:12px;font:600 18px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(233,244,239,.7)}
+.w-lap .hd i{width:10px;height:10px;border-radius:50%;background:#8ff0cf;box-shadow:0 0 12px #8ff0cf}
+.w-lap .hd b{margin-left:auto;color:#fff}
+.w-lap .bar{height:5px;margin:14px 0 16px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.w-lap .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ff0cf,#fff2c9);transition:width .5s}
+.w-lap .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w-lap .a{display:flex;align-items:center;gap:14px;height:104px;padding:0 18px;border-radius:14px;text-align:left;background:linear-gradient(180deg,#22302f,#172120);border:1px solid rgba(143,240,207,.18);box-shadow:0 5px 0 #070b0b;transition:transform .08s,box-shadow .08s,background .2s}
+.w-lap .a:hover{background:linear-gradient(180deg,#2a3b39,#1b2726)}
+.w-lap .a:active,.w-lap .a.down{transform:translateY(4px);box-shadow:0 1px 0 #070b0b}
+.w-lap .a span{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:rgba(143,240,207,.12);font:600 20px/1 var(--mono);color:#8ff0cf}
+.w-lap .a span img{width:48px}
+.w-lap .a b{font:600 22px/1.15 var(--sans)}
+.w-lap .ft{display:flex;align-items:center;margin-top:16px;font:500 16px/1.2 var(--sans);color:rgba(233,244,239,.72)}
+.w-lap .ft b{color:#fff;font-weight:600}
+.w-lap .up{margin-left:auto;height:34px;padding:0 14px;border-radius:99px;border:1px solid rgba(233,244,239,.3);font:600 14px/1 var(--sans);color:#e9f4ef}
+/* box office card on the counter */
+.w-card{width:640px;height:500px;padding:30px 34px;background:#f4ead6;color:var(--paper-ink);border-radius:8px;background-image:radial-gradient(rgba(120,90,50,.07) 1px,transparent 1.2px);background-size:5px 5px;box-shadow:inset 0 0 0 8px rgba(255,255,255,.35)}
+.w-card h3{margin:0 0 6px;font:400 50px/1 var(--serif)}
+.w-card h3 em{color:var(--brick)}
+.w-card .ld{margin:0 0 16px;font:italic 400 20px/1.35 var(--body);color:rgba(42,32,23,.75)}
+.w-card label{display:block;margin-bottom:12px;font:600 14px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(42,32,23,.6)}
+.w-card input,.w-card textarea{display:block;width:100%;margin-top:6px;padding:4px 0 6px;border:0;border-bottom:2px dashed rgba(42,32,23,.3);background:transparent;font:400 21px/1.3 var(--sans);color:var(--paper-ink);letter-spacing:0;text-transform:none;outline:none;resize:none;border-radius:0}
+.w-card input:focus,.w-card textarea:focus{border-bottom:2px solid var(--brick)}
+.w-card .ft{display:flex;align-items:center;gap:14px;margin-top:6px}
+.w-card .ring{height:44px;padding:0 18px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 16px/1 var(--sans)}
+.w-card .ring:hover{background:var(--brick)}
+.w-card .soc{font:500 16px/1.35 var(--sans);color:rgba(42,32,23,.7)}
+/* signs */
+.w-sign{width:1000px;height:170px;display:grid;place-items:center;font:400 104px/1 var(--serif);letter-spacing:.06em;color:#ffe3b0;text-shadow:0 0 18px rgba(255,180,90,.8),0 0 50px rgba(255,140,60,.45)}
+.w-proj{width:1300px;height:110px;display:flex;align-items:center;justify-content:center;gap:28px;font:600 34px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#ffcf9a;text-shadow:0 0 14px rgba(255,160,80,.7)}
+.w-proj i{width:16px;height:16px;border-radius:50%;background:#ff5a43;box-shadow:0 0 14px #ff5a43}
+.w-proj em{font:italic 400 46px/1 var(--serif);letter-spacing:0;text-transform:none;color:#fff0dc}
+/* the printed program (3D pages) */
+.w-pg{width:520px;height:700px;padding:48px 44px 40px;background:#f3e8d2;color:var(--paper-ink);background-image:radial-gradient(rgba(120,90,50,.06) 1px,transparent 1.2px),linear-gradient(90deg,rgba(0,0,0,.07),transparent 8%,transparent 92%,rgba(0,0,0,.04));background-size:5px 5px,100% 100%;overflow:hidden;cursor:pointer;font:400 20px/1.5 var(--body)}
+.w-pg .k{margin:0 0 10px;font:600 16px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brick)}
+.w-pg h2{margin:0 0 16px;font:400 48px/1 var(--serif)}
+.w-pg h2 em{color:var(--brick)}
+.w-pg img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin:0 0 16px;border-radius:3px;box-shadow:0 0 0 1px rgba(42,32,23,.15)}
+.w-pg p{margin:0 0 12px}
+.w-pg dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font:500 17px/1.45 var(--sans)}
+.w-pg dt{font:600 15px/1.7 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(42,32,23,.55)}
+.w-pg dd{margin:0}
+.w-pg .no{position:absolute;right:40px;bottom:30px;font:600 16px/1 var(--mono);color:rgba(42,32,23,.45)}
+.w-pg.cover{display:flex;flex-direction:column;justify-content:center;text-align:center;background-color:#7a1820;color:#f6dfae;background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.2px)}
+.w-pg.cover h2{font-size:72px;color:#fff0d8}.w-pg.cover h2 em{color:#ffc98a}
+.w-pg.cover .k{color:#f6dfae}
+.w-pg.cover ol{list-style:none;margin:26px 0 0;padding:0;font:400 24px/1.6 var(--serif)}
+.w-pg .go{margin-top:8px;height:40px;padding:0 16px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 15px/1 var(--sans)}
+.w-pg.back{background-color:#7a1820;color:#f6dfae;display:grid;place-items:center;text-align:center}
+.w-x{height:40px;padding:0 18px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 15px/1 var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+
+/* ---------- printed program overlay (fast, accessible path) ---------- */
+.booklet{position:fixed;inset:0;z-index:250;display:grid;place-items:center;background:rgba(6,4,3,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.booklet.on{opacity:1}
+.bk{position:relative;width:min(800px,calc(100vw - 48px));height:calc(100vh - 56px);overflow:auto;overscroll-behavior:contain;color:var(--paper-ink);background:var(--paper);background-image:radial-gradient(rgba(120,90,50,.06) 1px,transparent 1.2px);background-size:5px 5px;border-radius:4px;box-shadow:0 40px 80px -30px #000;transform:translateY(18px);transition:transform .5s cubic-bezier(.2,.9,.2,1);outline:none}
+.booklet.on .bk{transform:none}
+.bk-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:rgba(243,232,210,.95);border-bottom:1px solid rgba(42,32,23,.12);font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(42,32,23,.62)}
+.bk-x{display:flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 14px/1 var(--sans);letter-spacing:0;text-transform:none}
+.bk-in{padding:46px 64px 70px;font:400 17px/1.62 var(--body);color:var(--paper-ink)}
+.bk-cover{text-align:center;padding-bottom:34px;border-bottom:1px solid rgba(42,32,23,.16);margin-bottom:30px}
+.bk-cover small{font:600 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--brick)}
+.bk-cover h1{margin:14px 0 8px;font:400 clamp(44px,7vw,64px)/.95 var(--serif)}
+.bk-cover h1 em{color:var(--brick)}
+.bk-cover p{margin:0 auto;max-width:460px;font-style:italic;color:rgba(42,32,23,.75)}
+.bk-toc{list-style:none;margin:0 0 40px;padding:0}
+.bk-toc li{display:flex;align-items:baseline;gap:12px;padding:7px 0}
+.bk-toc a{color:inherit;text-decoration:none;font:400 22px/1.2 var(--serif)}
+.bk-toc a:hover{color:var(--brick)}
+.bk-toc i{font:600 12px var(--mono);font-style:normal;color:var(--brick);width:24px}
+.bk-toc span{flex:1;border-bottom:1.5px dotted rgba(42,32,23,.3);transform:translateY(-4px)}
+.bk-toc small{font:500 12px var(--mono);color:rgba(42,32,23,.6)}
+.bk-s{padding:30px 0 34px;border-top:1px solid rgba(42,32,23,.16)}
+.bk-s .no{float:right;font:400 54px/.8 var(--serif);color:rgba(168,64,31,.3)}
+.bk-s .k{margin:0 0 6px;font:600 12px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--brick)}
+.bk-s h2{margin:0 0 14px;font:400 40px/1 var(--serif)}
+.bk-s h2 em{color:var(--brick)}
+.bk-s p{margin:0 0 12px}
+.bk-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.bk-figs figure{margin:0}
+.bk-figs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(42,32,23,.15),0 10px 18px -12px rgba(42,32,23,.6);background:#e6dcc7}
+.bk-figs img.ct{object-fit:contain}
+.bk-figs figcaption{margin-top:6px;font:italic 400 14px/1.35 var(--body);color:rgba(42,32,23,.66)}
+.bk-s dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:14px 0;font:400 14px/1.5 var(--sans)}
+.bk-s dt{font:600 12px/1.7 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(42,32,23,.56)}
+.bk-s dd{margin:0}
+.bk-go{display:inline-flex;align-items:center;gap:8px;margin-top:6px;height:38px;padding:0 16px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 14px/1 var(--sans)}
+.bk-go:hover{background:var(--brick)}
+.bk-books{columns:2;column-gap:28px;margin:12px 0 0;padding:0;list-style:none;font:400 16px/1.45 var(--body)}
+.bk-books li{break-inside:avoid;padding:5px 0;border-bottom:1px dotted rgba(42,32,23,.22)}
+.bk-books small{display:block;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(42,32,23,.56)}
+.bk-s a.mail{color:var(--brick);font:400 26px/1.2 var(--serif)}
+.bk-end{margin-top:30px;text-align:center;font:600 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(42,32,23,.45)}
 
 /* pre-show */
 #preshow{position:fixed;inset:0;z-index:300;display:grid;place-items:center;perspective:1500px;cursor:pointer;overflow:hidden}
@@ -221,344 +245,76 @@ a{color:inherit}
 #psSheet{border-radius:12px;box-shadow:0 40px 70px -24px rgba(0,0,0,.85)}
 .ps-curl{position:absolute;right:0;bottom:0;width:0;height:0;border-radius:0 0 40% 0;background:linear-gradient(135deg,#fffdf8 0%,#efeadf 38%,#cfc6b4 49%,rgba(0,0,0,0) 50%);filter:drop-shadow(-4px -4px 6px rgba(0,0,0,.25))}
 #psFig{transform-origin:66% 26%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
-.ps-cap{position:absolute;left:0;right:0;top:calc(50% - min(20vw,205px) - 64px);text-align:center;font:italic 400 clamp(18px,2vw,24px)/1 var(--serif);color:rgba(243,233,220,.78);letter-spacing:.01em}
-.ps-cap small{display:block;margin-top:10px;font:500 9.5px/1 var(--mono);font-style:normal;letter-spacing:.3em;text-transform:uppercase;color:rgba(240,137,74,.8)}
-.ps-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:500 9.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(243,233,220,.4)}
+.ps-cap{position:absolute;left:0;right:0;top:calc(50% - min(20vw,205px) - 64px);text-align:center;font:italic 400 26px/1 var(--serif);color:rgba(243,233,220,.8)}
+.ps-cap small{display:block;margin-top:10px;font:500 12px/1 var(--mono);font-style:normal;letter-spacing:.3em;text-transform:uppercase;color:rgba(240,137,74,.85)}
+.ps-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:500 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(243,233,220,.45)}
 
-/* ---------- program strip ---------- */
-.program{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:19;display:flex;align-items:stretch;padding:7px 6px;border-radius:12px;background:rgba(10,6,5,.86);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 40px -24px #000;max-width:calc(100vw - 2 * var(--edge) - 40px)}
-.program::before,.program::after{content:'';position:absolute;left:12px;right:12px;height:3px;background-image:linear-gradient(90deg,rgba(243,226,200,.15) 0 6px,transparent 6px);background-size:12px 3px;pointer-events:none}
-.program::before{top:2px}.program::after{bottom:2px}
-.intro .program{transform:translateX(-50%) translateY(10px)}
-.pg-l{display:flex;align-items:center;padding:0 12px 0 10px;font:600 9px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--accent);border-right:1px solid var(--line);margin-right:2px}
-.pg-list{display:flex;margin:0;padding:0;list-style:none}
-.pg-c{display:flex;align-items:baseline;gap:8px;height:34px;padding:0 13px;border-radius:7px;white-space:nowrap;color:var(--ink3);transition:background .25s,color .25s}
-.pg-c i{font:500 10px/34px var(--mono);font-style:normal}
-.pg-c b{font:400 17px/34px var(--serif);color:var(--ink2);transition:color .25s}
-.pg-c small{font:500 9.5px/34px var(--mono);letter-spacing:.06em;color:var(--ink3)}
-.pg-c:hover b{color:var(--ink)}
-.pg-c.on{background:rgba(240,137,74,.14);box-shadow:inset 0 0 0 1px rgba(240,137,74,.28)}
-.pg-c.on i,.pg-c.on small{color:var(--accent)}.pg-c.on b{color:var(--ink);font-style:italic}
-.pg-book{display:flex;align-items:center;gap:7px;margin-left:6px;padding:0 14px;border-radius:7px;background:var(--paper);color:var(--paper-ink);font:600 11.5px/1 var(--sans);white-space:nowrap;transition:background .2s}
-.pg-book:hover{background:#fff6e6}
-
-/* ---------- lower third ---------- */
-.lower{position:fixed;left:calc(var(--edge) + 22px);bottom:76px;z-index:14;width:452px;padding:18px 20px 16px;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.lower.on{opacity:1;transform:none;pointer-events:auto}
-.intro .lower{opacity:0!important}
-.lt-k{margin:0 0 9px;font:500 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-.lower h2{margin:0 0 9px;font:400 36px/1 var(--serif);letter-spacing:-.01em}
-.lower h2 em{color:var(--accent2)}
-.lt-b{margin:0 0 12px;font:400 13px/1.55 var(--sans);color:var(--ink2)}
-.lt-m{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lt-m dt{font:500 9px/1.6 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
-.lt-m dd{margin:0;font:500 12px/1.45 var(--sans);color:var(--ink)}
-.lt-s{display:flex;gap:8px;margin-bottom:12px}
-.lt-s button{position:relative;width:86px;height:54px;border-radius:6px;overflow:hidden;border:1px solid var(--line2);opacity:.62;background:#120c0a;transition:opacity .2s,border-color .2s}
-.lt-s button.on,.lt-s button:hover{opacity:1}.lt-s button.on{border-color:var(--accent)}
-.lt-s img{width:100%;height:100%;object-fit:cover;display:block}
-.lt-s img.ct{object-fit:contain;padding:4px}
-.lt-f{display:flex;gap:8px;align-items:center}
-.lt-next{margin-left:auto;color:var(--ink)}
-
-/* ---------- box office booth ---------- */
-.booth{position:fixed;right:calc(var(--edge) + 44px);top:calc(50% + 34px);width:392px;z-index:22;color:var(--paper-ink);opacity:0;pointer-events:none;transform:translateY(-50%) translateY(24px) rotate(.6deg);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
-.booth.on{opacity:1;pointer-events:auto;transform:translateY(-50%) rotate(-.4deg)}
-.bo-top{position:relative;padding:22px 20px 14px;text-align:center;color:#f6dfae;background:linear-gradient(180deg,#7a1820,#5a0f15);border-radius:190px 190px 6px 6px/56px 56px 6px 6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.bo-top small{display:block;font:600 9px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:rgba(246,223,174,.65);margin-bottom:6px}
-.bo-top strong{font:400 32px/1 var(--serif);letter-spacing:.02em}
-.bulbs{position:absolute;left:28px;right:28px;top:9px;height:6px;background:radial-gradient(circle,#ffe1a0 0 2px,rgba(255,200,120,.35) 2.6px,transparent 3.4px) 0 0/16px 6px repeat-x;animation:bulbs 1.6s steps(2) infinite}
-@keyframes bulbs{50%{background-position:8px 0}}
-.bo-body{margin:6px 0 0;padding:20px 22px 18px;border-radius:6px 6px 14px 14px;background:var(--paper);background-image:radial-gradient(rgba(120,90,50,.07) 1px,transparent 1.2px);background-size:5px 5px}
-.bo-body h3{margin:0 0 4px;font:400 34px/1 var(--serif)}
-.bo-body h3 em{color:#b4482a}
-.bo-lead{margin:0 0 14px;font:italic 400 15px/1.35 Fraunces,var(--serif);color:rgba(42,32,23,.75)}
-.bo-body label{display:block;margin-bottom:11px;font:600 8.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(42,32,23,.55)}
-.bo-body input,.bo-body textarea{display:block;width:100%;margin-top:6px;padding:6px 0 7px;border:0;border-bottom:1.5px dashed rgba(42,32,23,.3);background:transparent;font:400 15px/1.35 var(--sans);color:var(--paper-ink);letter-spacing:0;text-transform:none;outline:none;resize:none;border-radius:0}
-.bo-body input:focus,.bo-body textarea:focus{border-bottom-color:#b4482a;border-bottom-style:solid}
-.bo-act{display:flex;align-items:center;gap:12px;margin-top:14px}
-.bo-note{font:500 8.5px/1.45 var(--mono);letter-spacing:.06em;color:rgba(42,32,23,.5);text-transform:uppercase}
-.bo-soc{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(42,32,23,.14);font:500 12px/1.5 var(--sans);color:rgba(42,32,23,.75)}
-.bo-soc span{font:600 8.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(42,32,23,.5);margin-right:6px}
-.bo-soc i{font-style:normal;color:rgba(42,32,23,.45)}
-
-/* ---------- printed program booklet ---------- */
-.booklet{position:fixed;inset:0;z-index:250;display:grid;place-items:center;background:rgba(6,4,3,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
-.booklet.on{opacity:1}
-.bk{position:relative;width:min(800px,calc(100vw - 48px));height:calc(100vh - 56px);overflow:auto;overscroll-behavior:contain;color:var(--paper-ink);background:var(--paper);background-image:radial-gradient(rgba(120,90,50,.06) 1px,transparent 1.2px);background-size:5px 5px;border-radius:4px;box-shadow:0 40px 80px -30px #000,inset 0 0 0 10px rgba(255,255,255,.25),inset 0 0 0 11px rgba(42,32,23,.12);transform:translateY(18px) rotate(-.3deg);transition:transform .5s cubic-bezier(.2,.9,.2,1);outline:none}
-.booklet.on .bk{transform:none}
-.bk-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:rgba(243,232,210,.94);border-bottom:1px solid rgba(42,32,23,.12);font:600 9.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(42,32,23,.6)}
-.bk-x{display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 11px/1 var(--sans);letter-spacing:.02em;text-transform:none}
-.bk-x b{font-size:15px;font-weight:400}
-.bk-in{padding:46px 64px 70px;font:400 16.5px/1.62 Fraunces,Georgia,serif}
-.bk-cover{text-align:center;padding-bottom:34px;border-bottom:1px solid rgba(42,32,23,.16);margin-bottom:30px}
-.bk-cover small{font:600 9.5px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:#b4482a}
-.bk-cover h1{margin:14px 0 8px;font:400 clamp(40px,7vw,64px)/.95 var(--serif);letter-spacing:-.01em}
-.bk-cover h1 em{color:#b4482a}
-.bk-cover p{margin:0 auto;max-width:460px;font-style:italic;color:rgba(42,32,23,.75)}
-.bk-toc{list-style:none;margin:0 0 40px;padding:0}
-.bk-toc li{display:flex;align-items:baseline;gap:12px;padding:7px 0}
-.bk-toc a{color:inherit;text-decoration:none;font:400 21px/1.2 var(--serif)}
-.bk-toc a:hover{color:#b4482a}
-.bk-toc i{font:500 11px var(--mono);font-style:normal;color:#b4482a;width:22px}
-.bk-toc span{flex:1;border-bottom:1.5px dotted rgba(42,32,23,.3);transform:translateY(-4px)}
-.bk-toc small{font:500 10.5px var(--mono);color:rgba(42,32,23,.55)}
-.bk-s{padding:30px 0 34px;border-top:1px solid rgba(42,32,23,.16)}
-.bk-s .no{float:right;font:400 54px/.8 var(--serif);color:rgba(180,72,42,.28)}
-.bk-s .k{margin:0 0 6px;font:600 9.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#b4482a}
-.bk-s h2{margin:0 0 14px;font:400 38px/1 var(--serif);letter-spacing:-.01em}
-.bk-s h2 em{color:#b4482a}
-.bk-s p{margin:0 0 12px}
-.bk-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
-.bk-figs figure{margin:0}
-.bk-figs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(42,32,23,.15),0 10px 18px -12px rgba(42,32,23,.6);background:#e6dcc7}
-.bk-figs img.ct{object-fit:contain}
-.bk-figs figcaption{margin-top:6px;font:italic 400 13px/1.35 Fraunces,serif;color:rgba(42,32,23,.62)}
-.bk-s dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:14px 0;font:400 14px/1.5 var(--sans)}
-.bk-s dt{font:600 9px/1.9 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(42,32,23,.5)}
-.bk-s dd{margin:0}
-.bk-go{display:inline-flex;align-items:center;gap:8px;margin-top:6px;height:36px;padding:0 16px;border-radius:99px;background:#1e1510;color:#f6ead6;font:600 12px/1 var(--sans)}
-.bk-go:hover{background:#b4482a}
-.bk-books{columns:2;column-gap:28px;margin:12px 0 0;padding:0;list-style:none;font:400 15px/1.45 Fraunces,serif}
-.bk-books li{break-inside:avoid;padding:5px 0;border-bottom:1px dotted rgba(42,32,23,.22)}
-.bk-books small{display:block;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(42,32,23,.5)}
-.bk-s a.mail{color:#b4482a;font:400 24px/1.2 var(--serif)}
-.bk-end{margin-top:30px;text-align:center;font:600 9px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:rgba(42,32,23,.4)}
-
-/* screening-specific visibility */
-body:not(.s-playset) .map,body:not(.s-playset) .caption,body:not(.s-playset) .ticket,body:not(.s-playset) .laptop,body:not(.s-playset) .tags{opacity:0!important;pointer-events:none!important}
-body:not(.s-playset) .ticket{visibility:hidden}
-
-/* ---------- mobile ---------- */
+/* ---------- phone: the program is the page, the cinema is its animated header ---------- */
+.mpage{display:none}
 @media (max-width:720px){
-  :root{--edge:10px}
-  .strip .lbl,.strip .tick{display:none}
-  .strip.l .holes{left:2px}.strip.r .holes{right:2px}
-  .strip .holes{width:5px;background-size:5px 16px;background-image:linear-gradient(180deg,rgba(243,226,200,.14) 0,rgba(243,226,200,.14) 8px,transparent 8px)}
-  .top{padding:12px 10px 0;gap:10px}
-  .mark{font-size:22px}
-  .sub{display:none}
-  .live{height:28px;padding:0 10px;font-size:10px;gap:7px}
-  .live .lw,.live .lb{display:none}
-  .contact{height:28px;padding:0 12px;font-size:11.5px}
-  .contact .lg{display:none}
-  .caption{left:20px;right:20px;top:96px;max-width:none}
-  .caption h1{font-size:25px}
-  .hint{font-size:12px;margin-top:8px}
-  .kick{margin-bottom:8px}
-  .now{left:20px;right:20px;top:52px;bottom:auto;height:auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:9px}
-  .now .tt{font-size:15px}
-  .now .scr,.now .sep.s2{display:none}
-  .now .tc{font-size:10.5px;min-width:0}
-  .pp{width:22px;height:22px}.pp svg{width:8px;height:8px}
-  .map{left:10px;right:10px;width:auto;bottom:62px;padding:12px 12px 10px;border-radius:18px}
-  .map-h h2{font-size:19px}
-  .map-h small{display:none}
-  .map.min{left:10px;right:10px;padding:10px 12px 10px 16px}
-  .map.min .map-h{margin:0}
-  .map.min #wideBtn{display:none}
-  .map .peek{display:none;font:500 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-  .map.min .peek{display:inline}
-  .ticket-open .map{opacity:0;pointer-events:none;transform:translateY(20px)}
-  .is-playing .map{opacity:0;pointer-events:none;transform:translateY(20px)}
-  .chip{top:84px;padding:5px 5px 5px 12px;gap:5px;max-width:calc(100vw - 24px)}
-  .chip .tk{font-size:10px;letter-spacing:.08em}
-  .chip .ghost{height:26px;padding:0 9px;font-size:9.5px}
-  .chip .ghost .gl{display:none}
-  .ticket{left:14px;right:14px;width:auto;top:46%}
-  .t-main{padding:16px 14px 16px 18px}
-  .t-main h3{font-size:31px}
-  .pres{font-size:14px;margin-bottom:12px}
-  .t-grid{gap:0 14px}
-  .t-grid b{font-size:18px}
-  .t-stub{width:70px;padding:14px 6px}
-  .stub-seat{font-size:26px}
-  .barcode{width:40px}
-  .doodle{width:66px;height:46px;right:8px;top:26px}
-  .enter{height:38px;font-size:12.5px;padding:0 14px 0 16px}
-  .t-fine{display:none}
-  .laptop{left:10px;right:10px;width:auto;bottom:66px}
-  .lap-scr{padding:12px}
-  .lap-base{margin:4px -10px 0;height:9px}
-  .act{min-height:54px;padding:8px 10px;gap:9px}
-  .act .ic{width:32px;height:32px}
-  .act b{font-size:12px}
-  .act kbd{display:none}
-  .feed{min-height:30px;margin-top:9px;font-size:11px}
-  .feed div:nth-child(n+3){display:none}
-  .toast{top:120px;white-space:normal;text-align:center;max-width:86vw;line-height:1.35}
-  .ps-cap{top:calc(50% - 40vw - 70px)}
-}
-@media (max-width:720px){
-  .program{top:78px;left:10px;right:10px;transform:none;max-width:none;padding:5px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:10px}
-  .intro .program{transform:translateY(10px)}
-  .program::-webkit-scrollbar{display:none}
-  .program::before,.program::after{left:8px;right:8px}
-  .pg-l{display:none}
-  .pg-c{height:30px;padding:0 10px;gap:6px}
-  .pg-c i{line-height:30px}.pg-c b{font-size:15px;line-height:30px}.pg-c small{display:none}
-  .pg-book{padding:0 11px;font-size:11px;margin-left:4px}
-  .caption{top:128px}
-  .chip{top:126px}
-  .lower{left:10px;right:10px;width:auto;bottom:62px;padding:14px 16px 12px;max-height:calc(100vh - 62px - 300px);overflow:auto;overscroll-behavior:contain}
-  .lower h2{font-size:27px;margin-bottom:7px}
-  .lt-b{font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
-  .lt-m{gap:3px 10px;padding:8px 0;margin-bottom:10px}.lt-m dd{font-size:11.5px}
-  .lt-s{margin-bottom:10px}.lt-s button{width:62px;height:40px}
-  .booth{left:10px;right:10px;width:auto;top:auto;bottom:62px;transform:translateY(24px);max-height:calc(100vh - 62px - 140px);overflow:auto;overscroll-behavior:contain;filter:none}
-  .booth.on{transform:none}
-  .bo-top{padding:18px 16px 10px}.bo-top strong{font-size:26px}
-  .bo-body{padding:16px 18px 14px}.bo-body h3{font-size:28px}.bo-lead{font-size:14px;margin-bottom:10px}
-  .bo-body label{margin-bottom:9px}
+  body.page{overflow:visible;height:auto}
+  html:has(body.page){overflow:auto;height:auto}
+  body.page #stage{position:relative;height:56vh;min-height:360px}
+  body.page #c3{display:none}
+  body.page .dots{display:none}
+  body.page .mpage{display:block;position:relative;z-index:5;margin-top:-18px;background:var(--paper);background-image:radial-gradient(rgba(120,90,50,.06) 1px,transparent 1.2px);background-size:5px 5px;border-radius:18px 18px 0 0;box-shadow:0 -20px 40px rgba(0,0,0,.4)}
+  body.page .mp-in{padding:34px 22px 110px}
+  body.page .take{display:flex;align-items:center;gap:10px;position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:6;height:48px;padding:0 22px;border-radius:99px;background:var(--accent);color:#1a0f09;font:600 14px/1 var(--sans);box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
+  body.page .top{position:absolute}
+  .top{padding:14px 16px 0}
+  .mark{font-size:26px}
+  .live{display:none}
+  .contact{height:32px;padding:0 14px}
+  body.full3d .dots{position:fixed;top:auto;bottom:64px;left:12px;right:12px;transform:none;justify-content:space-between;height:50px;padding:0 6px 0 8px}
+  body.full3d .dot-t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  body.full3d .read{display:none}
+  body.full3d .exit3d{display:flex;align-items:center;position:fixed;top:58px;right:16px;z-index:21;height:32px;padding:0 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font:600 12px/1 var(--sans);color:var(--ink)}
+  .dot{width:30px;height:30px}
+  .toast{top:104px;white-space:normal;text-align:center;max-width:86vw}
+  .bk{width:100vw;height:100%;border-radius:0}
   .booklet{place-items:stretch}
-  .bk{width:100vw;height:100%;border-radius:0;box-shadow:none}
-  .bk-h{padding:12px 16px}
-  .bk-in{padding:30px 22px 60px;font-size:15.5px}
+  .bk-in{padding:30px 22px 60px;font-size:16px}
   .bk-books{columns:1}
   .bk-toc small{display:none}
-  .bk-toc a{font-size:19px}
-  .bk-s h2{font-size:31px}
-  .toast{top:172px}
-}@media (max-width:720px) and (max-height:700px){.caption .hint{display:none}}
-@media (prefers-reduced-motion:reduce){.grain,.strip .run{animation:none}}
+  .bk-s h2{font-size:32px}
+  .ps-cap{top:calc(50% - 40vw - 70px)}
+}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.w-mq .lt.flip{animation:none}*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body class="intro">
-<canvas id="gl" aria-label="A 3D movie theater. Choose a seat to fly to it."></canvas>
-<div class="vignette"></div>
+<div id="stage">
+  <canvas id="gl" aria-label="A 3D movie theater. Every screening has its own place in the hall."></canvas>
+  <div id="c3"></div>
+  <div class="vignette"></div>
+  <button class="take" id="takeSeat" type="button">Take your seat <span aria-hidden="true">→</span></button>
+</div>
 <div class="grain" id="grain"></div>
-
-<div class="strip l" aria-hidden="true"><div class="run" id="runL"><div class="holes" style="top:0;bottom:0"></div></div></div>
-<div class="strip r" aria-hidden="true"><div class="run" id="runR"><div class="holes" style="top:0;bottom:0"></div></div></div>
+<div id="loader" role="status" aria-live="polite"><div><strong>Playset Cinema</strong><span>Warming up the projector</span><i><b id="ldBar"></b></i></div></div>
 
 <header class="top ui">
   <a class="mark" href="./">Justin <i>Massion</i></a>
-  <span class="sub">Tonight's program · a portfolio in six screenings</span>
+  <nav class="dots" id="dots" aria-label="Tonight's screenings">
+    <ol id="dotList"></ol>
+    <span class="dot-t" id="dotT" aria-live="polite"></span>
+    <button class="read" id="readBtn" type="button" aria-haspopup="dialog">Read the program</button>
+  </nav>
   <div class="top-r">
-    <span class="live" title="Simulated audience"><i></i><span class="lw">Audience</span> <b id="nWatch">0</b> watching<span class="lb"> · <b id="nBuild">0</b> building</span></span>
-    <a class="contact" href="mailto:hello@justinmassion.com">Contact<span class="lg">&nbsp;Justin</span></a>
+    <span class="live" id="live" title="Simulated audience"><i></i><b id="nWatch">0</b> watching</span>
+    <a class="contact" href="mailto:hello@justinmassion.com">Contact</a>
   </div>
 </header>
-
-<section class="caption ui" id="caption">
-  <p class="kick">Concept · Playset Cinema · Screen 1</p>
-  <h1>A theater where the audience plays the movie together — <em>every seat is a controller.</em></h1>
-  <p class="hint">Pick a seat on the map, or click one in the hall, to take your place.</p>
-</section>
-
-<aside class="map card ui" id="map" aria-label="Seat map">
-  <div class="map-h">
-    <h2 id="mapTitle">Choose your seat</h2>
-    <span class="peek">Open the seat map</span>
-    
-    <span class="sp"></span>
-    <button class="ghost" id="wideBtn" type="button" title="Back to the wide shot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg>Wide</button>
-    <button class="ghost map-toggle" id="mapToggle" type="button" aria-label="Collapse seat map"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
-  </div>
-  <div class="map-body">
-    <svg class="seats" id="seatSvg" viewBox="0 0 360 236" aria-label="Seats, screen at the top"></svg>
-    <div class="legend"><span><i style="background:#9c2a33"></i>Open</span><span><i style="background:rgba(243,233,220,.18)"></i>Taken</span><span><i style="background:var(--accent)"></i>Yours</span><span class="sel-name" id="hovName">&nbsp;</span></div>
-  </div>
-</aside>
-
-<div class="chip card" id="chip">
-  <span class="tk"><em>●</em> Row <b id="cRow">F</b> · Seat <b id="cSeat">7</b></span>
-  <button class="ghost" id="chipWide" type="button"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg><span class="gl">Wide shot</span></button>
-  <button class="ghost" id="chipMap" type="button">Change seat</button>
-</div>
-
-<div class="ticket" id="ticket" aria-live="polite">
-  <div class="slot"></div>
-  <div class="t-body">
-    <div class="t-main">
-      <div class="t-top"><span>Admit one</span><span>No. <span id="tNo">000731</span></span></div>
-      <h3>Playset <em>Cinema</em></h3>
-      <p class="pres">Justin Massion presents</p>
-      <div class="t-grid">
-        <div><small>Row</small><b id="tRow">F</b></div>
-        <div><small>Seat</small><b id="tSeat">07</b></div>
-        <div><small>Screen</small><b>1</b></div>
-        <div><small>Show</small><b>Tonight</b></div>
-      </div>
-      <div class="t-foot"><button class="enter" id="enterBtn" type="button">Enter the show <span>→</span></button><span class="t-fine">Your seat is<br>your controller</span></div>
-      <svg class="doodle" viewBox="0 0 94 64" aria-hidden="true">
-        <path style="--len:120" d="M14 58 C14 30 22 14 38 14 C54 14 60 30 60 58"/>
-        <path style="--len:80" d="M24 58 C24 38 29 26 38 26 C47 26 50 38 50 58"/>
-        <path style="--len:60" d="M72 12 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z"/>
-        <path style="--len:70" d="M6 61 C20 59 40 62 62 60 C70 59 78 61 86 60"/>
-      </svg>
-    </div>
-    <div class="t-stub">
-      <span class="stub-v">Playset · Screen 1</span>
-      <span class="stub-seat" id="sSeat">F7</span>
-      <span class="barcode"></span>
-    </div>
-  </div>
-</div>
-
-<div class="laptop" id="laptop" aria-label="Your laptop controller">
-  <div class="lap-scr">
-    <div class="lap-h"><i></i><span>Your laptop · <span id="lSeat">F7</span></span><span class="prog" id="lProg">Arch 0 / 12</span></div>
-    <div class="lap-bar"><i id="lBar"></i></div>
-    <div class="acts">
-      <button class="act" type="button" data-a="place"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8ff0cf" stroke-width="1.6" stroke-linecap="round"><path d="M5 20V12a7 7 0 0 1 14 0v8"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/><path d="M3 20h18"/></svg></span><span><b>Place an arch piece</b><small>Snap it on screen</small></span><kbd>1</kbd></button>
-      <button class="act" type="button" data-a="light"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf6b" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Light it up</b><small>Charge the arch</small></span><kbd>2</kbd></button>
-      <button class="act" type="button" data-a="pixel"><span class="ic"><img src="../assets/3d/pixel.webp" alt=""></span><span><b>Send Pixel</b><small>The chameleon helps</small></span><kbd>3</kbd></button>
-      <button class="act" type="button" data-a="cheer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f0894a" stroke-width="1.6" stroke-linecap="round"><path d="M4 14c2-1 3-1 4 0M16 14c1-1 2-1 4 0"/><path d="M6 9c1.5-2 3-2.5 6-2.5S16.5 7 18 9"/><path d="M8 18c2.5 1.5 5.5 1.5 8 0"/></svg></span><span><b>Cheer</b><small>Ripple the room</small></span><kbd>4</kbd></button>
-    </div>
-    <div class="feed" id="feed"></div>
-  </div>
-  <div class="lap-base"></div>
-</div>
-
+<button class="exit3d" id="exit3d" type="button">Back to the program</button>
 <div class="tags" id="tags"></div>
-
-<nav class="program ui" id="program" aria-label="Tonight's program">
-  <span class="pg-l">Program</span>
-  <ol class="pg-list" id="pgList"></ol>
-  <button class="pg-book" id="pgBook" type="button" aria-haspopup="dialog"><svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 3.2C5.6 2.2 3.6 2 1.5 2.3v8.6c2.1-.3 4.1-.1 5.5.9 1.4-1 3.4-1.2 5.5-.9V2.3C10.4 2 8.4 2.2 7 3.2zM7 3.2v8.6"/></svg>Read the program</button>
-</nav>
-
-<aside class="lower card" id="lower" aria-live="polite">
-  <p class="lt-k" id="ltK"></p>
-  <h2 id="ltH"></h2>
-  <p class="lt-b" id="ltB"></p>
-  <dl class="lt-m" id="ltM"></dl>
-  <div class="lt-s" id="ltS" aria-label="Stills"></div>
-  <div class="lt-f"><button class="ghost" id="ltMore" type="button">Read in the program</button><button class="ghost lt-next" id="ltNext" type="button">Next</button></div>
-</aside>
-
-<aside class="booth" id="booth" aria-label="Box office">
-  <div class="bo-top"><span class="bulbs" aria-hidden="true"></span><small>Screening 06</small><strong>Box office</strong></div>
-  <form class="bo-body" id="boForm">
-    <h3>Book a <em>screening.</em></h3>
-    <p class="bo-lead">Got a world in your head? Tell Justin what you're dreaming up.</p>
-    <label>Name<input name="name" autocomplete="name" required></label>
-    <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <label>Message<textarea name="msg" rows="3" required placeholder="What are we building?"></textarea></label>
-    <div class="bo-act"><button class="enter" type="submit">Book a screening <span>→</span></button><span class="bo-note">Opens your email app<br>to hello@justinmassion.com</span></div>
-    <p class="bo-soc"><span>Find Justin on</span> Instagram · LinkedIn · YouTube <i>(links coming soon)</i></p>
-  </form>
-</aside>
+<div class="toast" id="toast" role="status"></div>
+<main class="mpage" id="mpage" aria-label="Tonight's program"><div class="mp-in bk-in" id="mpIn"></div></main>
 
 <div class="booklet" id="booklet" role="dialog" aria-modal="true" aria-labelledby="bkTitle" hidden>
   <div class="bk" id="bk" tabindex="-1">
-    <div class="bk-h"><span>Playset Cinema · Tonight's program</span><button class="bk-x" id="bkClose" type="button" aria-label="Close the program">Close <b>×</b></button></div>
+    <div class="bk-h"><span>Playset Cinema · Tonight's program</span><button class="bk-x" id="bkClose" type="button" aria-label="Close the program">Close ×</button></div>
     <div class="bk-in" id="bkIn"></div>
   </div>
 </div>
-
-<div class="now card ui" id="now">
-  <span class="ns"><i></i>Now screening</span>
-  <span class="sep"></span>
-  <span class="tt" id="nowT">Meet the director</span>
-  <button class="pp" id="ppBtn" type="button" aria-label="Pause the screen"><svg viewBox="0 0 12 12" fill="currentColor" id="ppIco"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
-  <span class="tc" id="tc">00:12:31:00</span>
-  <span class="sep s2"></span>
-  <span class="scr" id="nowR">Reel 01 · Screen 1</span>
-</div>
-
-<div class="toast card" id="toast"></div>
 
 <div id="preshow" aria-hidden="true">
   <div class="ps-bg" id="psBg"></div>
@@ -667,6 +423,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -736,8 +494,6 @@ try { document.fonts && document.fonts.load('64px "Instrument Serif"'); document
 { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = x.createImageData(160, 160);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 }
   x.putImageData(d, 0, 0); $('grain').style.backgroundImage = `url(${c.toDataURL()})` }
-/* film strip labels */
-for (const id of ['runL', 'runR']) { const run = $(id); let h = ''; for (let i = 0; i < 18; i++) { const y = i * 160; h += `<span class="lbl" style="top:${y + 40}px">PLAYSET ${String((i % 12) + 1).padStart(2, '0')}</span><span class="tick" style="top:${y}px"></span>` } run.insertAdjacentHTML('beforeend', h) }
 
 /* ---------------- hall layout ---------------- */
 const ROWS = 10, COLS = 16, LET = 'ABCDEFGHIJ';
@@ -767,7 +523,7 @@ const bots = seats.filter(s => s.taken && s.bot.device);
 const canvas = $('gl');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }) }
-catch (e) { document.body.insertAdjacentHTML('afterbegin', '<div class="fallback"></div>'); window.__finishIntro && window.__finishIntro(); throw e }
+catch (e) { document.getElementById('stage').insertAdjacentHTML('afterbegin', '<div class="fallback"></div>'); document.getElementById('loader').classList.add('done'); window.__finishIntro && window.__finishIntro(); throw e }
 const PR = Math.min(devicePixelRatio || 1, mq.matches ? 1.75 : 2);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight, false);
@@ -938,25 +694,34 @@ scene.add(velvet, frames);
 /* ---------------- audience + their devices ---------------- */
 const people = seats.filter(s => s.taken);
 const personGeo = mergeGeometries([
-  ni(new THREE.CapsuleGeometry(.17, .28, 4, 10).scale(1.32, 1, .82).translate(0, .8, .14)),
-  ni(new THREE.CylinderGeometry(.05, .06, .12, 8).translate(0, 1.07, .14)),
-  ni(new THREE.SphereGeometry(.118, 14, 10).scale(.92, 1.1, 1).translate(0, 1.21, .12)),
+  ni(new THREE.CapsuleGeometry(.19, .24, 4, 12).scale(1.4, 1, .78).translate(0, .9, .15)),
+  ni(new THREE.CylinderGeometry(.05, .06, .12, 10).translate(0, 1.15, .14)),
+  ni(new THREE.SphereGeometry(.11, 18, 12).scale(.9, 1.1, 1).translate(0, 1.29, .12)),
+  ni(new THREE.SphereGeometry(.035, 8, 6).scale(.5, 1, .8).translate(-.1, 1.28, .13)),
+  ni(new THREE.SphereGeometry(.035, 8, 6).scale(.5, 1, .8).translate(.1, 1.28, .13)),
 ]);
+// hair: a cap over the top and back of the head, in varied colours, with its own sheen
+const hairGeo = ni(new THREE.SphereGeometry(.121, 18, 10, 0, Math.PI * 2, 0, Math.PI * .6).scale(.96, 1.06, 1.1).rotateX(.35).translate(0, 1.31, .14));
+const hairMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5 });
+const hair = new THREE.InstancedMesh(hairGeo, hairMat, people.length);
+{ const HC = [[.05, .035, .025], [.02, .016, .014], [.16, .1, .055], [.3, .27, .24], [.11, .05, .03], [.07, .05, .035]]; people.forEach((s, j) => { const c = HC[(rng() * HC.length) | 0]; hair.setColorAt(j, new THREE.Color(c[0], c[1], c[2])) }) }
+hairMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimH = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5);\n totalEmissiveRadiance += vec3(.75,.6,.48) * rimH * .42;') };
+scene.add(hair);
 const audience = new THREE.InstancedMesh(personGeo, M.person, people.length);
 people.forEach((s, j) => {
   s.pj = j; s.scale = .9 + rng() * .16; s.lean = (rng() - .5) * .12;
-  const g = .06 + rng() * .06; audience.setColorAt(j, new THREE.Color(g * 1.25, g * 1.0, g * .9));
+  const g = .03 + rng() * .035; audience.setColorAt(j, new THREE.Color(g * 1.25, g * 1.0, g * .9));
 });
 // a faint rim of screen light around every silhouette, so heads read as people, not holes
-M.person.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.0);\n totalEmissiveRadiance += vec3(.62,.5,.42) * rimF * .32;') };
+M.person.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.0);\n totalEmissiveRadiance += vec3(.66,.54,.45) * rimF * .26;') };
 scene.add(audience);
 function placePeople(t, cheer) {
   for (const s of people) {
     let bob = 0;
     if (cheer) { const d = t - cheer - (9 - s.r) * .07 - Math.abs(s.k - 7.5) * .015; bob = d > 0 && d < .5 ? Math.sin(d / .5 * Math.PI) * .11 : 0 }
-    tmpQ.setFromAxisAngle(Y, s.yaw + s.lean); tmpM.compose(tmpV.set(s.x, s.y + bob, s.z), tmpQ, tmpS.set(s.scale, s.scale, s.scale)); audience.setMatrixAt(s.pj, tmpM);
+    tmpQ.setFromAxisAngle(Y, s.yaw + s.lean); tmpM.compose(tmpV.set(s.x, s.y + bob, s.z), tmpQ, tmpS.set(s.scale, s.scale, s.scale)); audience.setMatrixAt(s.pj, tmpM); hair.setMatrixAt(s.pj, tmpM);
   }
-  tmpS.set(1, 1, 1); audience.instanceMatrix.needsUpdate = true;
+  tmpS.set(1, 1, 1); audience.instanceMatrix.needsUpdate = true; hair.instanceMatrix.needsUpdate = true;
 }
 placePeople(0, 0);
 const devTex = (kind) => { const c = document.createElement('canvas'); c.width = 96; c.height = kind === 'phone' ? 160 : 64; const x = c.getContext('2d');
@@ -1087,7 +852,7 @@ function drawScreen(dt) {
   else if (PROGRAM[show].id === 'playset') drawPlayset(c, dt);
   else drawSlide(c, PROGRAM[show]);
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0;
-  if (trans) { const a = tk < .3 ? smooth(0, .3, tk) : tk > .7 ? 1 - smooth(.7, 1, tk) : 0; c.fillStyle = `rgba(0,0,0,${a * .94})`; c.fillRect(0, 0, SW, SH); if (Math.random() < .4) { c.fillStyle = `rgba(255,246,228,${.06 + Math.random() * .14})`; c.fillRect(0, 0, SW, SH) } }
+  if (trans) { const a = tk < .3 ? smooth(0, .3, tk) : tk > .7 ? 1 - smooth(.7, 1, tk) : 0; c.fillStyle = `rgba(0,0,0,${a * .94})`; c.fillRect(0, 0, SW, SH); if (!RMo && Math.random() < .4) { c.fillStyle = `rgba(255,246,228,${.06 + Math.random() * .14})`; c.fillRect(0, 0, SW, SH) } }
   postScreen(c);
 }
 /* reel change: an Academy-style film leader (rings, sweeping hand, reel number) */
@@ -1117,37 +882,29 @@ function cover(c, im, x, y, w, h, z = 1, px = 0, py = 0, contain = false) {
 }
 function spaced(c, text, x, y, sp) { c.letterSpacing = sp + 'px'; c.fillText(text, x, y); c.letterSpacing = '0px' }
 function stillIndex(P) { const n = P.stills.length; if (P.pin != null && P.pin >= 0 && P.pin < n) return [P.pin, 0]; const per = 7, st = Number.isFinite(screenTime) ? Math.max(0, screenTime) : 0, t = st % (per * n); const i = Math.min(n - 1, Math.max(0, Math.floor(t / per))); return [i, smooth(per - .9, per, t - i * per)] }
-/* a title-card trailer: big still on the left, the card on the right (director: portrait on the right) */
+/* a screening on the big screen: the still and its big title, nothing else (the plaque carries the facts) */
+const bgCache = {};
+function blurBg(src) { if (bgCache[src]) return bgCache[src]; const im = pic(src); if (!im.complete || !im.naturalWidth) return null; const c = document.createElement('canvas'); c.width = 256; c.height = 110; const x = c.getContext('2d'); x.filter = 'blur(10px) brightness(.42) saturate(1.1)'; x.drawImage(im, -20, -20, 296, 150); return (bgCache[src] = c) }
+function titleLines(c, text, w) { const out = []; let line = ''; for (const wd of text.split(' ')) { const t = line ? line + ' ' + wd : wd; if (c.measureText(t).width > w && line) { out.push(line); line = wd } else line = t } if (line) out.push(line); return out }
 function drawSlide(c, P) {
-  const t = screenTime, z = 1.04 + .03 * Math.sin(t * .11), px = Math.sin(t * .07) * 10, py = Math.cos(t * .05) * 6;
-  const bg = c.createLinearGradient(0, 0, SW, SH); bg.addColorStop(0, '#1d140f'); bg.addColorStop(1, '#0d0907'); c.fillStyle = bg; c.fillRect(0, 0, SW, SH);
-  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const t = screenTime, z = 1.03 + .025 * Math.sin(t * .11), px = Math.sin(t * .07) * 8, py = Math.cos(t * .05) * 5;
+  c.fillStyle = '#120c09'; c.fillRect(0, 0, SW, SH); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   if (P.id === 'director') {
-    const [i, f] = stillIndex(P), a = pic(P.stills[0][0]);
-    cover(c, a, SW * .5, 0, SW * .5, SH, z, px, py);
-    const fade = c.createLinearGradient(SW * .5, 0, SW * .66, 0); fade.addColorStop(0, '#1b130e'); fade.addColorStop(1, 'rgba(27,19,14,0)'); c.fillStyle = fade; c.fillRect(SW * .5 - 1, 0, SW * .17, SH);
-    c.fillStyle = '#f0894a'; c.font = '500 14px "JetBrains Mono", monospace'; spaced(c, 'A JAM STUDIOS PICTURE  ·  SCREENING 01', 64, 78, 3);
-    c.fillStyle = '#f6ecdf'; c.font = '400 104px "Instrument Serif", Georgia, serif'; c.fillText('Justin', 60, 180); c.fillText('Massion', 60, 268);
-    c.fillStyle = '#ffb27a'; c.font = 'italic 400 58px "Instrument Serif", Georgia, serif'; c.fillText('Imagineer.', 64, 330);
-    c.fillStyle = 'rgba(243,233,220,.78)'; c.font = '400 19px Inter, sans-serif'; wrap(c, 'Experience design across AI, spatial computing & storytelling.', 66, 370, 420, 26);
-    c.fillStyle = 'rgba(243,233,220,.55)'; c.font = '500 13px "JetBrains Mono", monospace'; spaced(c, 'LOS ANGELES  →  ORLANDO  →  GUATAPÉ', 66, 418, 2);
+    cover(c, pic(P.stills[0][0]), SW * .46, 0, SW * .54, SH, z, px, py);
+    const fade = c.createLinearGradient(SW * .46, 0, SW * .62, 0); fade.addColorStop(0, '#140d0a'); fade.addColorStop(1, 'rgba(20,13,10,0)'); c.fillStyle = fade; c.fillRect(SW * .46 - 1, 0, SW * .17, SH);
+    c.fillStyle = '#f6ecdf'; c.font = '400 118px "Instrument Serif", Georgia, serif'; c.fillText('Justin', 58, 200); c.fillText('Massion', 58, 300);
+    c.fillStyle = '#ffb27a'; c.font = 'italic 400 64px "Instrument Serif", Georgia, serif'; c.fillText('Imagineer.', 62, 372);
     return;
   }
-  // still frame with a thin film border
-  const fx = 40, fy = 40, fh = SH - 80, fw = Math.round(fh * 1.61);
-  const [i, f] = stillIndex(P), S0 = P.stills[i], S1 = P.stills[(i + 1) % P.stills.length];
-  const drawStill = (S, al) => { if (al <= 0) return; c.save(); c.globalAlpha = al; if (S[2]) { const g = c.createRadialGradient(fx + fw / 2, fy + fh * .55, 10, fx + fw / 2, fy + fh * .55, fw * .6); g.addColorStop(0, '#5a4636'); g.addColorStop(1, '#1a120d'); c.fillStyle = g; c.fillRect(fx, fy, fw, fh); cover(c, pic(S[0]), fx + 30, fy + 20, fw - 60, fh - 40, z * .96, px * .5, py * .5, true) } else cover(c, pic(S[0]), fx, fy, fw, fh, z, px, py); c.restore() };
+  const [i, f] = stillIndex(P), S0 = P.stills[i], S1 = P.stills[(i + 1) % P.stills.length], tx = SW * .64;
+  const drawStill = (S, al) => { if (al <= 0) return; c.save(); c.globalAlpha = al; const bg = !S[2] && blurBg(S[0]);
+    if (bg) c.drawImage(bg, 0, 0, SW, SH); else { const g = c.createRadialGradient(SW * .32, SH * .55, 10, SW * .32, SH * .55, SW * .5); g.addColorStop(0, '#5a4636'); g.addColorStop(1, '#140d0a'); c.fillStyle = g; c.fillRect(0, 0, SW, SH) }
+    cover(c, pic(S[0]), 26, 26, tx - 52, SH - 52, z, px, py, true); c.restore() };
   drawStill(S0, 1); if (f > 0 && S1 !== S0) drawStill(S1, f);
-  c.strokeStyle = 'rgba(255,232,205,.18)'; c.lineWidth = 1.5; c.strokeRect(fx + .5, fy + .5, fw, fh);
-  c.fillStyle = 'rgba(243,233,220,.5)'; c.font = '500 11px "JetBrains Mono", monospace'; spaced(c, `STILL ${i + 1}/${P.stills.length}  ·  ${S0[1].toUpperCase()}`, fx, fy + fh + 26, 1.5);
-  // the card
-  const x = fx + fw + 44, w = SW - x - 40;
-  c.fillStyle = '#f0894a'; c.font = '500 13px "JetBrains Mono", monospace'; spaced(c, `SCREENING ${P.n}`, x, 80, 3);
-  c.fillStyle = 'rgba(243,233,220,.5)'; c.font = '500 11px "JetBrains Mono", monospace'; spaced(c, P.kind.toUpperCase(), x, 102, 2);
-  c.fillStyle = '#f6ecdf'; c.font = '400 54px "Instrument Serif", Georgia, serif'; const n = wrap(c, P.title, x, 166, w, 52, 3);
-  c.fillStyle = 'rgba(255,190,140,.92)'; c.font = 'italic 400 23px "Instrument Serif", Georgia, serif'; wrap(c, P.one, x, 166 + n * 52 + 12, w, 29, 4);
-  if (P.id === 'boxoffice') { c.fillStyle = '#f6ecdf'; c.font = '500 17px "JetBrains Mono", monospace'; c.fillText(EMAIL, x, SH - 64); c.fillStyle = 'rgba(243,233,220,.5)'; c.font = '500 11px "JetBrains Mono", monospace'; spaced(c, 'THE BOOTH IS OPEN', x, SH - 40, 3) }
-  else { P.stills.forEach((s, j) => { c.fillStyle = j === i ? '#f0894a' : 'rgba(243,233,220,.3)'; c.beginPath(); c.arc(x + 5 + j * 16, SH - 46, 4, 0, 7); c.fill() }) }
+  const g2 = c.createLinearGradient(tx - 70, 0, tx + 40, 0); g2.addColorStop(0, 'rgba(18,12,9,0)'); g2.addColorStop(1, 'rgba(18,12,9,.9)'); c.fillStyle = g2; c.fillRect(tx - 70, 0, 110, SH); c.fillStyle = 'rgba(18,12,9,.9)'; c.fillRect(tx + 40, 0, SW, SH);
+  c.fillStyle = '#f6ecdf'; c.font = '400 70px "Instrument Serif", Georgia, serif';
+  const L = titleLines(c, P.title, SW - tx - 40), lh = 66, y0 = SH / 2 - (L.length - 1) * lh / 2 + 22;
+  L.forEach((l, k) => c.fillText(l, tx + 6, y0 + k * lh));
 }
 function drawPlayset(c, dt) {
   c.fillStyle = '#efeef3'; c.fillRect(0, 0, SW, SH);
@@ -1197,121 +954,382 @@ function drawPlayset(c, dt) {
 }
 function postScreen(c) {
   // projector character: flicker, soft vignette, grain
-  const fl = playing ? .02 + Math.random() * .035 : .02; c.fillStyle = `rgba(20,12,6,${fl})`; c.fillRect(0, 0, SW, SH);
+  const fl = playing && !RMo ? .02 + Math.random() * .035 : .02; c.fillStyle = `rgba(20,12,6,${fl})`; c.fillRect(0, 0, SW, SH);
   const vg = c.createRadialGradient(SW / 2, SH / 2, SH * .5, SW / 2, SH / 2, SW * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,5,2,.32)'); c.fillStyle = vg; c.fillRect(0, 0, SW, SH);
   c.globalAlpha = .55; c.globalCompositeOperation = 'overlay'; c.fillStyle = c.createPattern(grainTiles[(Math.random() * 3) | 0], 'repeat'); c.save(); c.translate(Math.random() * 128, Math.random() * 128); c.fillRect(-128, -128, SW + 256, SH + 256); c.restore();
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   screenTex.needsUpdate = true;
 }
 
+/* ================================================================
+   In-world interface: every control is an object in the hall.
+   WebGL = the bodies (brass, wood, bulbs, glass); CSS3D = the readable text on them.
+   ================================================================ */
+const RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = $('stage');
+let full3d = !mq.matches;
+document.body.classList.toggle('page', !full3d);
+const vw = () => stage.clientWidth || innerWidth, vh = () => stage.clientHeight || innerHeight;
+const V = (a, b, c) => new THREE.Vector3(a, b, c);
+
 /* ---------------- post ---------------- */
-const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: mq.matches ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(vw() * PR, vh() * PR, { type: THREE.HalfFloatType, samples: mq.matches ? 2 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .42, .65, .97);
+const bloom = new UnrealBloomPass(new THREE.Vector2(vw() / 2, vh() / 2), .42, .65, .97);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-/* ---------------- camera shots ---------------- */
-const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fovH: 74 };
-function wideShot() {
-  const portrait = innerWidth / innerHeight < .9;
-  return portrait ? { pos: new THREE.Vector3(2.2, 7.9, 5.5), look: new THREE.Vector3(-.3, 2.4, -11), fovH: 64 } : { pos: new THREE.Vector3(5.9, 7.1, 5.3), look: new THREE.Vector3(-1.8, 2.3, -10.5), fovH: 74 };
+/* ---------------- CSS3D layer: real HTML bound to WebGL anchors ---------------- */
+const css3 = new CSS3DRenderer(); css3.domElement.style.pointerEvents = 'none'; $('c3').appendChild(css3.domElement);
+const cssScene = new THREE.Scene();
+const panels = [], SM = new THREE.Matrix4();
+function panel(el, pxW, worldW, anchor, show = () => true) {
+  el.classList.add('w'); const o = new CSS3DObject(el); o.matrixAutoUpdate = false; cssScene.add(o);
+  const p = { el, o, s: worldW / pxW, anchor, show }; panels.push(p); return p;
 }
-function seatShot(s) { return { pos: local(s, 0, 1.27, .1), look: new THREE.Vector3(s.x * .25, SCREEN.y - 1.15, SCREEN.z), fovH: innerWidth / innerHeight < .9 ? 64 : 72 } }
-const vfov = fh => { const a = camera.aspect; return clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fh) / 2) / a)), 38, 78) };
-let fly = null;
-const W0 = wideShot(); shot.pos.copy(W0.pos); shot.look.copy(W0.look); shot.fovH = W0.fovH;
-function flyTo(target, dur, done, arc = true) {
-  const p0 = shot.pos.clone(), p3 = target.pos.clone(), d = p0.distanceTo(p3);
-  const p1 = p0.clone().lerp(p3, .3); p1.y += arc ? 1.4 + d * .1 : .4;
-  const p2 = p3.clone().add(new THREE.Vector3(0, arc ? 1.5 : .3, arc ? 1.9 : .4));
-  fly = { curve: new THREE.CubicBezierCurve3(p0, p1, p2, p3), l0: shot.look.clone(), l1: target.look.clone(), f0: shot.fovH, f1: target.fovH, t0: clock, dur, done };
+const visibleChain = a => { for (let x = a; x; x = x.parent) if (!x.visible) return false; return true };
+function syncPanels() {
+  for (const p of panels) {
+    const v = visibleChain(p.anchor) && p.show(); p.o.visible = v; if (!v) continue;
+    p.anchor.updateWorldMatrix(true, false); p.o.matrix.copy(p.anchor.matrixWorld).multiply(SM.makeScale(p.s, p.s, p.s)); p.o.matrixWorldNeedsUpdate = true;
+  }
+}
+const h = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e };
+
+/* ---------------- materials + helpers ---------------- */
+const pmrem = new THREE.PMREMGenerator(renderer), envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const MX = {
+  brass: new THREE.MeshStandardMaterial({ color: 0xc8a062, roughness: .3, metalness: .92, envMap: envTex, envMapIntensity: .5 }),
+  plate: new THREE.MeshStandardMaterial({ color: 0xd7b071, roughness: .45, metalness: .8, envMap: envTex, envMapIntensity: .45 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x2a160e, roughness: .55, envMap: envTex, envMapIntensity: .15 }),
+  felt: new THREE.MeshStandardMaterial({ color: 0x0b0908, roughness: 1 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0d0a09, roughness: .4, metalness: .2, envMap: envTex, envMapIntensity: .25 }),
+  lacquer: new THREE.MeshPhysicalMaterial({ color: 0x6a1219, roughness: .32, clearcoat: .7, envMap: envTex, envMapIntensity: .35 }),
+  cream: new THREE.MeshStandardMaterial({ color: 0xf1e5cd, roughness: .9 }),
+  alu: new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: .35, metalness: .7, envMap: envTex, envMapIntensity: .4 }),
+  bulb: new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }),
+};
+const mk = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m };
+const BX = (w, hh, d) => new THREE.BoxGeometry(w, hh, d), RB = (w, hh, d, r = .02) => new RoundedBoxGeometry(w, hh, d, 3, r);
+function rod(parent, a, b, r, mat) { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), mat); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(Y, d.normalize()); parent.add(m); return m }
+const TL = new THREE.TextureLoader(), texC = {};
+const tex = src => { if (!texC[src]) { const t = TL.load(IMG + src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texC[src] = t } return texC[src] };
+let assetsReady = false;
+THREE.DefaultLoadingManager.onProgress = (u, l, t) => { $('ldBar').style.width = Math.round(10 + 90 * l / t) + '%' };
+THREE.DefaultLoadingManager.onLoad = () => { assetsReady = true };
+const clickables = [];
+const clickable = (obj, fn, label) => { clickables.push({ obj, fn, label }); return obj };
+// bulbs (marquee + box office sign) share one chase
+const bulbSets = [];
+function bulbRow(parent, w, hh, step, z) {
+  const pts = []; const nx = Math.round(w / step), ny = Math.round(hh / step);
+  for (let i = 0; i <= nx; i++) { pts.push([-w / 2 + i * w / nx, hh / 2]); pts.push([-w / 2 + i * w / nx, -hh / 2]) }
+  for (let j = 1; j < ny; j++) { pts.push([-w / 2, -hh / 2 + j * hh / ny]); pts.push([w / 2, -hh / 2 + j * hh / ny]) }
+  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(.027, 10, 8), MX.bulb, pts.length);
+  pts.forEach((p, i) => { m.setMatrixAt(i, tmpM.makeTranslation(p[0], p[1], z)); m.setColorAt(i, new THREE.Color(2, 1.4, .8)) });
+  parent.add(m); bulbSets.push(m); return m;
 }
 
-/* ---------------- state ---------------- */
-const state = { mode: 'intro', seat: null, hover: null, progress: 0, entered: false, actions: 0, flying: false };
-let clock = 0, playing = true, frames24 = (12 * 60 + 31) * 24; // timecode in frames, starts at 00:12:31:00
-const look = { yaw: 0, pitch: 0, ty: 0, tp: 0 }, mouse = { x: 0, y: 0 };
-const labelOf = s => `Row ${LET[s.r]} · Seat ${s.k + 1}`;
+/* ---------------- 1. marquee letterboard on the stage, under the screen ---------------- */
+const MQ = new THREE.Group(); MQ.position.set(1.0, 1.27, -13.05); scene.add(MQ);
+mk(RB(7.34, 1.36, .2, .05), MX.black, MQ, 0, 0, -.08);
+mk(new THREE.PlaneGeometry(7.0, 1.06), MX.felt, MQ, 0, 0, .025);
+for (const [w, hh, x, y] of [[7.12, .035, 0, .55], [7.12, .035, 0, -.55], [.035, 1.13, -3.54, 0], [.035, 1.13, 3.54, 0]]) mk(BX(w, hh, .04), MX.brass, MQ, x, y, .03);
+for (let i = 0; i < 14; i++) mk(BX(6.96, .004, .004), new THREE.MeshStandardMaterial({ color: 0x1b1715, roughness: 1 }), MQ, 0, -.5 + i * .077, .028); // felt ribs
+bulbRow(MQ, 7.2, 1.22, .15, .05);
+const mqAnchor = new THREE.Object3D(); mqAnchor.position.z = .04; MQ.add(mqAnchor);
+const mqEl = h('div', 'w-mq');
+const spell = (t) => [...t].map(ch => ch === ' ' ? '<span class="lt sp"> </span>' : `<span class="lt">${ch}</span>`).join('');
+mqEl.innerHTML = PROGRAM.map((p, i) => `<button type="button" data-i="${i}" aria-label="Screening ${p.n}: ${p.title}"><span class="lt n">${p.n}</span>${spell(p.short.toUpperCase())}</button>`).join('');
+mqEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i) });
+panel(mqEl, 1400, 7.0, mqAnchor);
 
-/* ---------------- seat map (SVG) ---------------- */
-const svg = $('seatSvg'), NS = 'http://www.w3.org/2000/svg';
+/* ---------------- 2. poster lightbox + brass plaque + framed stills ---------------- */
+const DSP = new THREE.Group(); DSP.position.set(-4.55, 0, -11.75); DSP.rotation.y = .2; scene.add(DSP);
+mk(BX(3.3, 1.95, .08), MX.wood, DSP, 0, 1.1, 0);
+for (const [w, hh, x, y] of [[3.36, .035, 0, 2.08], [3.36, .035, 0, .12], [.035, 1.99, -1.665, 1.1], [.035, 1.99, 1.665, 1.1]]) mk(BX(w, hh, .1), MX.brass, DSP, x, y, 0);
+for (const x of [-1.4, 1.4]) { mk(BX(.06, .12, .34), MX.brass, DSP, x, .06, 0) }
+mk(BX(1.64, 1.06, .06), MX.black, DSP, -.78, 1.47, .06);
+const posterMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.95, .93, .9) });
+const poster = mk(new THREE.PlaneGeometry(1.55, .97), posterMat, DSP, -.78, 1.47, .093);
+clickable(poster, () => { const P = PROGRAM[scrI]; P.pin = (stillIndex(P)[0] + 1) % P.stills.length; markStills() }, 'next still');
+mk(BX(1.44, 1.6, .025), MX.plate, DSP, .82, 1.07, .055);
+for (const [x, y] of [[-.64, .72], [.64, .72], [-.64, -.72], [.64, -.72]]) mk(new THREE.CylinderGeometry(.018, .018, .012, 12).rotateX(Math.PI / 2), MX.brass, DSP, .82 + x, 1.07 + y, .072);
+const plqAnchor = new THREE.Object3D(); plqAnchor.position.set(.82, 1.07, .07); DSP.add(plqAnchor);
+const plqEl = h('div', 'w-plq', '<div class="in"><p class="k"></p><h2></h2><dl></dl><p class="b"></p></div>');
+panel(plqEl, 700, 1.42, plqAnchor);
+const stillMeshes = [0, 1, 2].map(j => {
+  const g = new THREE.Group(); g.position.set(-1.34 + .56 * j, .6, .05); DSP.add(g);
+  const fr = mk(BX(.5, .33, .03), MX.brass, g, 0, 0, 0);
+  const ph = mk(new THREE.PlaneGeometry(.46, .29), new THREE.MeshBasicMaterial({ color: new THREE.Color(.85, .83, .8), transparent: true }), g, 0, 0, .017);
+  clickable(g, () => { const P = PROGRAM[scrI]; if (j < P.stills.length) { P.pin = j; markStills(); tick(1.3, .08) } }, 'still');
+  return { g, fr, ph };
+});
+// picture light over the plaque
+mk(RB(.9, .045, .06, .015), MX.brass, DSP, .82, 1.95, .24);
+rod(DSP, V(.82, 1.95, .21), V(.82, 2.03, .02), .012, MX.brass);
+mk(BX(.8, .01, .02), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.3), fog: false }), DSP, .82, 1.925, .24);
+const spot = new THREE.SpotLight(0xffd6a6, 22, 7, .62, .75, 1.6);
+spot.position.copy(DSP.localToWorld(V(.1, 2.75, 1.7))); spot.target.position.copy(DSP.localToWorld(V(.1, 1.15, 0))); scene.add(spot, spot.target);
+let posterFlip = null;
+function fillDisplay(P, instant) {
+  const k = plqEl.querySelector('.in');
+  const put = () => {
+    plqEl.querySelector('.k').textContent = `Screening ${P.n} · ${P.kind}`;
+    plqEl.querySelector('h2').innerHTML = P.head;
+    plqEl.querySelector('dl').innerHTML = P.meta.slice(0, 3).map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('');
+    plqEl.querySelector('.b').textContent = P.body[0];
+    stillMeshes.forEach((m, j) => { const s = P.stills[j]; m.g.visible = !!s && P.stills.length > 1; if (s) { m.ph.material.map = tex(s[0]); m.ph.material.needsUpdate = true } });
+    markStills();
+  };
+  if (instant || RMo) { put(); posterMat.map = tex(P.stills[0][0]); posterMat.needsUpdate = true; return }
+  plqEl.classList.add('swap'); setTimeout(() => { put(); plqEl.classList.remove('swap') }, 460);
+  posterFlip = { t0: clock, src: P.stills[0][0], done: false };
+}
+function markStills() { const P = PROGRAM[scrI], cur = stillIndex(P)[0]; stillMeshes.forEach((m, j) => m.fr.material = j === cur && P.pin != null ? MX.plate : MX.brass) }
+
+/* ---------------- 3. seating chart on a brass easel ---------------- */
+const EZ = new THREE.Group(); EZ.position.set(-5.15, 0, -8.75); EZ.rotation.y = -2.51; scene.add(EZ);
+rod(EZ, V(-.46, 0, .2), V(-.1, 2.05, .02), .017, MX.brass); rod(EZ, V(.46, 0, .2), V(.1, 2.05, .02), .017, MX.brass); rod(EZ, V(0, 0, -.62), V(0, 1.95, -.03), .015, MX.brass);
+mk(BX(1.3, .04, .14), MX.brass, EZ, 0, 1.43, .1);
+const board = new THREE.Group(); board.position.set(0, 1.86, .07); board.scale.setScalar(.86); board.rotation.x = -.12; EZ.add(board);
+mk(BX(1.38, 1.02, .03), MX.wood, board, 0, 0, -.02);
+mk(new THREE.PlaneGeometry(1.3, .953), MX.cream, board, 0, 0, -.004);
+const chartAnchor = new THREE.Object3D(); chartAnchor.position.z = .002; board.add(chartAnchor);
+const chartEl = h('div', 'w-chart', `<h3>Choose your <em>seat</em></h3><p>Screen 1 · tonight · open seats in red</p><svg viewBox="0 0 360 236" aria-label="Seating chart, screen at the top"></svg><div class="lg"><span><i style="background:#a3242d"></i>Open</span><span><i style="background:rgba(42,32,23,.2)"></i>Taken</span><span><i style="background:#f0894a"></i>Yours</span></div>`);
+const chartPanel = panel(chartEl, 900, 1.3, chartAnchor, () => PROGRAM[scrI].id === 'playset' && !sitting());
+const svg = chartEl.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
 const mapX = k => 180 + (k < 8 ? -(13 + (7 - k) * 17) : 13 + (k - 8) * 17), mapY = (r, k) => 58 + r * 17 - Math.pow((mapX(k) - 180) / 133, 2) * 5;
-svg.innerHTML = `<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#f0894a" stop-opacity=".1"/><stop offset=".5" stop-color="#ffd9b8"/><stop offset="1" stop-color="#f0894a" stop-opacity=".1"/></linearGradient><filter id="gw"><feGaussianBlur stdDeviation="3"/></filter></defs>
-  <path d="M60 22 Q180 8 300 22" stroke="url(#sg)" stroke-width="5" fill="none" filter="url(#gw)" opacity=".8"/><path d="M60 22 Q180 8 300 22" stroke="url(#sg)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <text x="180" y="36" text-anchor="middle" class="scr">SCREEN</text>`;
-for (let r = 0; r < ROWS; r++) for (const x of [24, 336]) { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', 58 + r * 17 + 2.6); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'rl'); t.textContent = LET[r]; svg.appendChild(t) }
-const dots = seats.map(s => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', mapX(s.k)); c.setAttribute('cy', mapY(s.r, s.k)); c.setAttribute('r', 5.3); c.setAttribute('class', 's ' + (s.taken ? 'taken' : 'free')); c.dataset.i = s.i;
+svg.innerHTML = `<path d="M60 22 Q180 8 300 22" stroke="#a8401f" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="180" y="38" text-anchor="middle" class="scr">SCREEN</text>`;
+for (let r = 0; r < ROWS; r++) for (const x of [24, 336]) { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', 58 + r * 17 + 2.8); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'rl'); t.textContent = LET[r]; svg.appendChild(t) }
+const labelOf = s => `Row ${LET[s.r]} · Seat ${s.k + 1}`;
+const dots = seats.map(s => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', mapX(s.k)); c.setAttribute('cy', mapY(s.r, s.k)); c.setAttribute('r', 6); c.setAttribute('class', 's ' + (s.taken ? 'taken' : 'free')); c.dataset.i = s.i;
   const tt = document.createElementNS(NS, 'title'); tt.textContent = labelOf(s) + (s.taken ? ' — taken' : ''); c.appendChild(tt); svg.appendChild(c); return c });
 svg.addEventListener('pointerover', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null) setHover(seats[+i]) });
 svg.addEventListener('pointerout', e => { if (e.target.dataset && e.target.dataset.i != null) setHover(null) });
 svg.addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null) choose(seats[+i]) });
 
+/* ---------------- 4. projection booth window: spinning reels + lit timecode ---------------- */
+const PB = new THREE.Group(); PB.position.set(0, 8.55, BACK - .03); PB.rotation.y = Math.PI; scene.add(PB);
+mk(BX(2.2, 1.2, .08), MX.black, PB, 0, 0, 0);
+mk(new THREE.PlaneGeometry(2.0, 1.0), new THREE.MeshBasicMaterial({ color: new THREE.Color(.42, .26, .14), fog: false }), PB, 0, 0, .045);
+for (const [w, hh, x, y] of [[2.22, .03, 0, .6], [2.22, .03, 0, -.6], [.03, 1.2, -1.1, 0], [.03, 1.2, 1.1, 0]]) mk(BX(w, hh, .1), MX.brass, PB, x, y, .01);
+const reelTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.translate(128, 128);
+  x.fillStyle = '#e8d2ae'; x.beginPath(); x.arc(0, 0, 124, 0, 7); x.fill(); x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 5; i++) { x.save(); x.rotate(i * Math.PI * 2 / 5); x.beginPath(); x.ellipse(0, -70, 30, 40, 0, 0, 7); x.fill(); x.restore() }
+  x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t })();
+const reels = [-.62, .62].map(x => { const m = mk(new THREE.CircleGeometry(.34, 40), new THREE.MeshBasicMaterial({ map: reelTex, transparent: true, alphaTest: .5, color: new THREE.Color(.75, .6, .42), fog: false }), PB, x, .05, .06); return m });
+mk(BX(2.8, .3, .05), MX.black, PB, 0, -.86, 0);
+const projAnchor = new THREE.Object3D(); projAnchor.position.set(0, -.86, .03); PB.add(projAnchor);
+const projEl = h('div', 'w-proj', '<i></i><span>Now screening</span><em id="pjT"></em><span id="pjR"></span><span id="pjC">00:12:31:00</span>');
+panel(projEl, 1300, 2.6, projAnchor);
+const pjT = projEl.querySelector('#pjT'), pjR = projEl.querySelector('#pjR'), pjC = projEl.querySelector('#pjC');
+
+/* ---------------- 5. box office booth (back left) ---------------- */
+const y9 = rowY(9);
+const BO = new THREE.Group(); BO.position.set(-4.4, y9, 0); scene.add(BO);
+mk(RB(2.3, 1.0, .55, .03), MX.lacquer, BO, 0, .5, 5.22);
+mk(BX(2.44, .05, .66), MX.wood, BO, 0, 1.025, 5.2);
+mk(BX(2.44, .03, .03), MX.brass, BO, 0, 1.0, 4.87);
+for (const x of [-1.18, 1.18]) { mk(BX(.15, 2.62, .52), MX.lacquer, BO, x, 1.31, 5.25); mk(BX(.08, 2.62, 1.2), MX.wood, BO, x * 1.02, 1.31, 5.6) }
+mk(new THREE.PlaneGeometry(2.25, 1.62), new THREE.MeshStandardMaterial({ color: 0xd9b88a, roughness: .9 }), BO, 0, 1.85, 6.09);
+mk(new THREE.PlaneGeometry(2.21, 1.42), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .09, roughness: .05, metalness: .3, envMap: envTex, envMapIntensity: 1 }), BO, 0, 1.77, 5.2);
+mk(BX(2.21, .03, .03), MX.brass, BO, 0, 2.49, 5.2); mk(BX(2.21, .03, .03), MX.brass, BO, 0, 1.06, 5.2);
+
+mk(RB(2.72, .58, .32, .04), MX.lacquer, BO, 0, 2.9, 5.08);
+bulbRow(BO, 2.56, .46, .14, 4.925 - 0).position.set(0, 2.9, 0);
+mk(BX(2.86, .07, 1.44), MX.wood, BO, 0, 3.22, 5.5);
+const boLight = new THREE.PointLight(0xffc27a, 5, 4.5, 2); boLight.position.set(-4.4, y9 + 2.25, 5.65); scene.add(boLight);
+const signAnchor = new THREE.Object3D(); signAnchor.position.set(0, 2.9, 4.915); signAnchor.rotation.y = Math.PI; BO.add(signAnchor);
+panel(h('div', 'w-sign', 'Box Office'), 1000, 2.0, signAnchor);
+const card = new THREE.Group(); card.position.set(-.3, 1.36, 5.08); card.rotation.set(.55, Math.PI, 0); BO.add(card);
+mk(new THREE.PlaneGeometry(.88, .69), MX.cream, card, 0, 0, 0); mk(BX(.92, .73, .015), MX.brass, card, 0, 0, .009);
+rod(BO, V(-.62, 1.05, 5.2), V(-.62, 1.3, 5.3), .012, MX.brass); rod(BO, V(.02, 1.05, 5.2), V(.02, 1.3, 5.3), .012, MX.brass);
+const cardAnchor = new THREE.Object3D(); cardAnchor.position.z = .002; card.add(cardAnchor);
+const cardEl = h('form', 'w-card', `<h3>Book a <em>screening.</em></h3><p class="ld">Got a world in your head? Tell Justin what you're dreaming up, then ring the bell.</p>
+  <label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Message<textarea name="msg" rows="2" required placeholder="What are we building?"></textarea></label>
+  <div class="ft"><button class="ring" type="submit">Ring the bell</button><span class="soc">Instagram · LinkedIn · YouTube</span></div>`);
+cardEl.setAttribute('aria-label', 'Book a screening: contact form'); cardEl.noValidate = false;
+panel(cardEl, 640, .88, cardAnchor, () => PROGRAM[scrI].id === 'boxoffice');
+const bell = new THREE.Group(); bell.position.set(.7, 1.05, 4.98); BO.add(bell);
+mk(new THREE.CylinderGeometry(.085, .09, .025, 24), MX.wood, bell, 0, .0125, 0);
+const dome = mk(new THREE.SphereGeometry(.068, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), MX.brass, bell, 0, .025, 0);
+mk(new THREE.CylinderGeometry(.01, .01, .035, 8), MX.brass, bell, 0, .105, 0);
+let bellT = -9;
+clickable(bell, () => { bellT = clock; tick(2.2, .16, 'pop'); setTimeout(() => tick(2.6, .1, 'pop'), 90); cardEl.requestSubmit() }, 'ring the bell');
+cardEl.addEventListener('submit', e => {
+  e.preventDefault(); if (!cardEl.checkValidity()) { cardEl.reportValidity(); return }
+  const f = new FormData(cardEl), n = (f.get('name') || '').trim(), m = (f.get('email') || '').trim(), t = (f.get('msg') || '').trim();
+  bellT = clock; location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Booking a screening' + (n ? ' — ' + n : ''))}&body=${encodeURIComponent(t + '\n\n— ' + n + (m ? ' <' + m + '>' : ''))}`;
+});
+
+/* ---------------- 6. printed programs to pick up (armrest A3 + box office counter) ---------------- */
+const coverTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 340; const x = c.getContext('2d'); x.fillStyle = '#7a1820'; x.fillRect(0, 0, 256, 340);
+  x.strokeStyle = '#e3c186'; x.lineWidth = 4; x.strokeRect(14, 14, 228, 312); x.fillStyle = '#f6dfae'; x.textAlign = 'center'; x.font = 'italic 44px Georgia'; x.fillText('Tonight’s', 128, 150); x.fillText('program', 128, 198); x.font = '600 16px monospace'; x.fillText('PLAYSET CINEMA', 128, 260);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t })();
+const progMat = [MX.cream, MX.cream, new THREE.MeshStandardMaterial({ map: coverTex, roughness: .8 }), MX.cream, MX.cream, MX.cream];
+function programProp(pos, yaw) { const g = new THREE.Group(); g.position.copy(pos); g.rotation.y = yaw; scene.add(g); mk(BX(.17, .012, .23), progMat, g, 0, .006, 0); clickable(g, () => openProgram(), 'tonight’s program'); return g }
+const A3 = seats.find(s => s.r === 0 && s.k === 2);
+const props = [programProp(local(A3, .3, .675, -.02), A3.yaw + .25), programProp(V(-5.35, y9 + 1.05, 4.98), .3)];
+
+/* ---------------- 7. your seat: ticket dispenser + laptop on your knees ---------------- */
+const rig = new THREE.Group(); rig.visible = false; scene.add(rig);
+const disp = new THREE.Group(); disp.position.set(0, .985, -.97); rig.add(disp);
+mk(new THREE.CylinderGeometry(.014, .014, .22, 10), MX.brass, disp, 0, -.13, 0);
+mk(RB(.24, .1, .09, .02), MX.brass, disp, 0, 0, 0);
+mk(BX(.2, .006, .012), new THREE.MeshBasicMaterial({ color: 0x050302 }), disp, 0, .05, .008);
+const tkAnchor = new THREE.Object3D(); rig.add(tkAnchor);
+const tkEl = h('div', 'w-tk', `<div class="tm"><div class="tt"><span>Admit one</span><span id="tNo">No. 000731</span></div><h3>Playset <em>Cinema</em></h3><p class="pr">Justin Massion presents</p>
+  <div class="gr"><div><small>Row</small><b id="tRow">F</b></div><div><small>Seat</small><b id="tSeat">07</b></div><div><small>Screen</small><b>1</b></div><button class="en" id="enterBtn" type="button">Enter the show →</button></div>
+  <svg class="dd" viewBox="0 0 94 64" aria-hidden="true"><path d="M14 58C14 30 22 14 38 14S60 30 60 58"/><path d="M24 58C24 38 29 26 38 26S50 38 50 58"/><path d="M72 12l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></div>
+  <div class="ts"><span class="sv">Playset · Screen 1</span><span class="ss" id="sSeat">F7</span><span class="bc"></span></div>`);
+const tkPanel = panel(tkEl, 560, .25, tkAnchor, () => !!tkA && !book.visible);
+tkEl.querySelector('#enterBtn').addEventListener('click', e => { e.stopPropagation(); enter() });
+const lap = new THREE.Group(); lap.position.set(0, 1.07, -.56); lap.visible = false; rig.add(lap);
+mk(RB(.34, .016, .235, .006), MX.alu, lap, 0, 0, 0);
+const keyCount = 52, keys = new THREE.InstancedMesh(BX(.019, .004, .017), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), keyCount);
+for (let i = 0; i < keyCount; i++) { const cx = i % 13, cy = (i / 13) | 0; keys.setMatrixAt(i, tmpM.makeTranslation(-.144 + cx * .024, .0095, -.075 + cy * .022)); keys.setColorAt(i, new THREE.Color(.5, .9, .75)) }
+lap.add(keys); mk(new THREE.PlaneGeometry(.1, .055).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x45454c, roughness: .4 }), lap, 0, .0085, .07);
+const lid = new THREE.Group(); lid.position.set(0, .008, -.115); lap.add(lid);
+mk(RB(.34, .225, .01, .005), MX.alu, lid, 0, .1125, 0);
+mk(new THREE.PlaneGeometry(.316, .198), new THREE.MeshBasicMaterial({ color: new THREE.Color(.08, .16, .15), fog: false }), lid, 0, .1125, .0056);
+const lapAnchor = new THREE.Object3D(); lapAnchor.position.set(0, .1125, .0062); lid.add(lapAnchor);
+const lapEl = h('div', 'w-lap', `<div class="hd"><i></i><span id="lSeat">Your laptop · F7</span><b id="lProg">Piece 0 of 12</b></div><div class="bar"><i id="lBar"></i></div>
+  <div class="g"><button class="a" type="button" data-a="place"><span>1</span><b>Place an arch piece</b></button><button class="a" type="button" data-a="light"><span>2</span><b>Light it up</b></button>
+  <button class="a" type="button" data-a="pixel"><span><img src="../assets/3d/pixel.webp" alt=""></span><b>Send Pixel</b></button><button class="a" type="button" data-a="cheer"><span>4</span><b>Cheer</b></button></div>
+  <div class="ft"><span id="feed">Build the arch with the room.</span><button class="up" id="standUp" type="button">Stand up</button></div>`);
+panel(lapEl, 640, .316, lapAnchor, () => lap.visible && !book.visible);
+const lapLight = new THREE.PointLight(0x9fe8d2, 0, 1.2, 2); lapLight.position.set(0, .2, .1); lid.add(lapLight);
+let tkA = null, lapA = null;
+
+/* ---------------- 8. seat lights: the audience switching on as people join ---------------- */
+const seatLights = new THREE.InstancedMesh(BX(.05, .018, .012), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), seats.length);
+const OFF = new THREE.Color(.04, .02, .01), ONC = new THREE.Color(2.2, 1.25, .5);
+seats.forEach(s => { seatLights.setMatrixAt(s.i, tmpM.makeTranslation(...local(s, -.3, .6, -.27).toArray())); seatLights.setColorAt(s.i, OFF) });
+scene.add(seatLights);
+const joinOrder = people.slice().sort(() => rng() - .5); let joinN = 0, joinShown = -1;
+
+/* ---------------- 9. the 3D printed program (pages flip in your hands) ---------------- */
+const book = new THREE.Group(); book.visible = false; scene.add(book);
+const bookIn = new THREE.Group(); book.add(bookIn);
+const PW = .22, PH = PW * 700 / 520;
+const pageHtml = (p, n) => {
+  if (p === 'cover') return { cls: 'cover', html: `<p class="k">Justin Massion presents</p><h2>Tonight's <em>program</em></h2><ol>${PROGRAM.map(q => `<li>${q.n} · ${q.title}</li>`).join('')}</ol>` };
+  if (p === 'academy') return { cls: '', html: `<p class="k">On the shelf</p><h2>${ACADEMY.title}</h2><p>${ACADEMY.line}</p><p style="font-size:18px">${ACADEMY.books.map(b => b[0]).join(' · ')}</p><span class="no">${n}</span>` };
+  if (p === 'note') return { cls: '', html: `<p class="k">A note from the director</p><h2>20% blueprint, <em>80% magic.</em></h2><p>Sketch it in pencil. Blueprint the magic. Prototype with AI. Ship it to the cloud.</p><p>Thank you for coming tonight.</p><span class="no">${n}</span>` };
+  if (p === 'back') return { cls: 'back', html: `<div><p class="k">Playset Cinema</p><h2 style="font-size:40px">${EMAIL}</h2><p>See you at the box office.</p></div>` };
+  const P = PROGRAM.find(q => q.id === p);
+  return { cls: '', html: `<p class="k">Screening ${P.n} · ${P.kind}</p><h2>${P.head}</h2>${P.id === 'boxoffice' ? '' : `<img src="${IMG + P.stills[0][0]}" alt="${P.stills[0][1]}">`}<p>${P.body[0]}</p><dl>${P.meta.slice(0, 2).map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl><button class="go" type="button" data-go="${P.id}">Watch it on the big screen →</button><span class="no">${n}</span>` };
+};
+const PAGES = ['cover', 'director', 'playset', 'pixel', 'arcade', 'systems', 'boxoffice', 'academy', 'note', 'back'];
+const leaves = [];
+for (let i = 0; i < PAGES.length / 2; i++) {
+  const pivot = new THREE.Object3D(); bookIn.add(pivot);
+  const fa = new THREE.Object3D(); fa.position.set(PW / 2, 0, .0004); pivot.add(fa);
+  const ba = new THREE.Object3D(); ba.position.set(PW / 2, 0, -.0004); ba.rotation.y = Math.PI; pivot.add(ba);
+  const mkPage = (p, n, anchor, side) => { const c = pageHtml(p, n), el = h('div', 'w-pg ' + c.cls, c.html); el.dataset.leaf = i; el.dataset.side = side;
+    // only pages that face you are drawn (CSS back-face culling isn't reliable inside a CSS3D scene)
+    panel(el, 520, PW, anchor, () => { if (!book.visible) return false; const L = leaves[i], f = L.a > -Math.PI / 2; if (side === 'f' ? !f : f) return false; const moving = Math.abs(L.a - (i < bookCur ? -Math.PI : 0)) > .02; el.style.zIndex = moving ? 30 : 10; return moving || (side === 'f' ? i === bookCur : i === bookCur - 1) }); return el };
+  mkPage(PAGES[i * 2], i * 2 + 1, fa, 'f'); mkPage(PAGES[i * 2 + 1], i * 2 + 2, ba, 'b');
+  leaves.push({ pivot, a: 0 });
+}
+const bxAnchor = new THREE.Object3D(); bxAnchor.position.set(0, PH / 2 + .028, 0); book.add(bxAnchor);
+const bxEl = h('button', 'w-x', 'Close the program'); bxEl.type = 'button'; bxEl.addEventListener('click', () => closeProgram());
+panel(bxEl, 240, .06, bxAnchor, () => book.visible);
+let bookCur = 0, bookShift = -PW / 2;
+document.addEventListener('click', e => {
+  const g = e.target.closest('.w-pg [data-go]'); if (g) { e.stopPropagation(); closeProgram(); go(g.dataset.go); return }
+  const pg = e.target.closest('.w-pg'); if (!pg) return;
+  const i = +pg.dataset.leaf; if (pg.dataset.side === 'f' && i === bookCur) flipTo(bookCur + 1); else if (pg.dataset.side === 'b' && i === bookCur - 1) flipTo(bookCur - 1);
+});
+function flipTo(n) { bookCur = clamp(n, 0, leaves.length); tick(.9, .06) }
+function openProgram(page = 0) { book.visible = true; bookCur = clamp(page, 0, leaves.length); if (RMo) leaves.forEach((l, i) => l.a = i < bookCur ? -Math.PI : 0); tick(.8, .08); document.body.classList.add('book-open') }
+function closeProgram() { book.visible = false; document.body.classList.remove('book-open') }
+
+/* ---------------- camera stations: every screening has its own place ---------------- */
+const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fovH: 70 };
+const ST = {
+  director: { pos: V(-2.6, 2.3, -7.3), look: V(-4.4, 1.5, -12.4), fovH: 62 },
+  playset: { pos: V(-6.5, 2.25, -10.55), look: V(1.0, 2.15, 2.6), fovH: 74 },
+  pixel: { pos: V(-.4, 2.45, -7.6), look: V(-4.3, 1.4, -12.0), fovH: 62 },
+  arcade: { pos: V(-2.4, 3.6, -6.6), look: V(-4.3, 1.15, -12.2), fovH: 62 },
+  systems: { pos: V(.6, 1.95, -9.3), look: V(-4.4, 1.45, -12.2), fovH: 62 },
+  boxoffice: { pos: V(-3.3, y9 + 2.05, 1.95), look: V(-4.4, y9 + 1.8, 5.3), fovH: 68 },
+};
+const portrait = () => vw() / vh() < .9;
+function stationShot(id) {
+  const s = ST[id], pos = s.pos.clone(), look = s.look.clone();
+  if (portrait()) { const back = pos.clone().sub(look).setY(0).normalize(); pos.addScaledVector(back, id === 'boxoffice' ? .9 : 1.6); pos.y += .25 }
+  return { pos, look, fovH: portrait() ? 66 : s.fovH };
+}
+function seatShot(s) { return { pos: local(s, 0, 1.36, .1), look: new THREE.Vector3(s.x * .25, SCREEN.y - 1.9, SCREEN.z), fovH: portrait() ? 66 : 72 } }
+const vfov = fh => { const a = camera.aspect; return clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fh) / 2) / a)), 38, 80) };
+let fly = null;
+function flyTo(target, dur, done, arc = true) {
+  if (RMo) dur = .01;
+  const p0 = shot.pos.clone(), p3 = target.pos.clone(), d = p0.distanceTo(p3);
+  const p1 = p0.clone().lerp(p3, .3); p1.y += arc ? .9 + d * .06 : .25;
+  const p2 = p3.clone().lerp(p0, .22); p2.y += arc ? .7 : .15;
+  fly = { curve: new THREE.CubicBezierCurve3(p0, p1, p2, p3), l0: shot.look.clone(), l1: target.look.clone(), f0: shot.fovH, f1: target.fovH, t0: clock, dur, done };
+}
+
+/* ---------------- state ---------------- */
+const state = { mode: 'intro', seat: null, hover: null, progress: 0, entered: false, actions: 0, flying: false, sitPref: false };
+let clock = 0, playing = true, frames24 = (12 * 60 + 31) * 24, tcAcc = 0;
+const look = { yaw: 0, pitch: 0, ty: 0, tp: 0 }, mouse = { x: 0, y: 0 };
+const sitting = () => state.mode === 'seated' || state.mode === 'playing';
+
 function setHover(s) {
   if (state.hover === s) return;
-  if (state.hover && state.hover !== state.seat) velvet.setColorAt(state.hover.i, state.hover.col), dots[state.hover.i].classList.remove('hov');
+  if (state.hover && state.hover !== state.seat) { velvet.setColorAt(state.hover.i, state.hover.col); dots[state.hover.i].classList.remove('hov') }
   state.hover = s;
   if (s && s !== state.seat && !s.taken) { velvet.setColorAt(s.i, HOV); dots[s.i].classList.add('hov') }
   velvet.instanceColor.needsUpdate = true;
   putBeacon(hovB, s && !s.taken && s !== state.seat ? s : null);
-  $('hovName').textContent = s ? (s.taken ? `${labelOf(s)} · taken` : labelOf(s)) : (state.seat ? labelOf(state.seat) : ' ');
-  document.body.classList.toggle('cursor-seat', !!s && !s.taken); document.body.classList.toggle('cursor-no', !!s && s.taken);
 }
 let toastT = 0;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200) }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400) }
 
+function placeRig(s) { rig.position.set(s.x, s.y, s.z); rig.rotation.y = s.yaw }
 function choose(s) {
   if (!s) return;
-  if (PROGRAM[scrI].id !== 'playset') go('playset');
-  if (s.taken) { toast(`${s.bot.name} is already sitting in ${labelOf(s)} — try an open seat.`); return }
+  if (s.taken) { toast(`${s.bot.name} is already sitting in ${labelOf(s)}. Try an open seat.`); return }
   if (state.mode === 'intro') window.__finishIntro && window.__finishIntro();
+  if (PROGRAM[scrI].id !== 'playset') go('playset', { noFly: true });
   const prev = state.seat;
   if (prev) { velvet.setColorAt(prev.i, prev.col); dots[prev.i].classList.remove('sel') }
-  state.seat = s; velvet.setColorAt(s.i, SEL); velvet.instanceColor.needsUpdate = true; dots[s.i].classList.add('sel'); dots[s.i].classList.remove('hov');
-  putBeacon(selB, s); putBeacon(hovB, null);
-  hideTicket(true); $('laptop').classList.remove('on');
-  state.mode = 'flying'; state.flying = true; state.toSeat = true; document.body.classList.add('is-seated'); document.body.classList.remove('is-playing');
-  $('mapTitle').textContent = labelOf(s); $('hovName').textContent = labelOf(s);
-  tick(.8, .1);
-  flyTo(seatShot(s), 1.6, () => {
-    state.flying = false; selB.visible = false;
-    look.ty = look.tp = 0;
-    setTicket(s);
-    if (state.entered) { state.mode = 'playing'; showPlaying() }
-    else { state.mode = 'seated'; showTicket() }
-  }, true);
+  state.seat = s; state.sitPref = true; velvet.setColorAt(s.i, SEL); velvet.instanceColor.needsUpdate = true; dots[s.i].classList.add('sel'); dots[s.i].classList.remove('hov');
+  putBeacon(selB, s); putBeacon(hovB, null); rig.visible = false; tkA = null; lap.visible = false;
+  setTicket(s); placeRig(s);
+  state.mode = 'flying'; state.flying = true; tick(.8, .1);
+  flyTo(seatShot(s), 1.7, arrive, true);
 }
-function goWide() {
-  if (state.mode === 'intro') window.__finishIntro && window.__finishIntro();
-  hideTicket(true); $('laptop').classList.remove('on'); $('chip').classList.remove('on');
-  document.body.classList.remove('is-seated', 'is-playing'); setMapMin(mq.matches);
-  state.mode = 'flying'; state.flying = true; $('mapTitle').textContent = 'Choose your seat';
+function arrive() {
+  state.flying = false;
+  const P = PROGRAM[scrI];
+  if (P.id === 'playset' && state.seat && state.sitPref) {
+    selB.visible = false; look.ty = look.tp = 0; rig.visible = true;
+    if (state.entered) { state.mode = 'playing'; showLaptop() } else { state.mode = 'seated'; tkA = { t0: clock, out: null } }
+  } else state.mode = 'wide';
+}
+function standUp() {
+  state.sitPref = false; rig.visible = false; tkA = null; lap.visible = false; lapLight.intensity = 0;
   if (state.seat) putBeacon(selB, state.seat);
-  state.toSeat = false; flyTo(framing(scrI), 1.5, () => { state.flying = false; state.mode = 'wide' }, false);
+  state.mode = 'flying'; state.flying = true; flyTo(stationShot(PROGRAM[scrI].id), 1.5, arrive, false);
 }
 function setTicket(s) {
   const L = LET[s.r], n = s.k + 1;
-  $('tRow').textContent = L; $('tSeat').textContent = String(n).padStart(2, '0'); $('sSeat').textContent = L + n;
-  $('tNo').textContent = String(700 + s.i * 7).padStart(6, '0');
-  $('cRow').textContent = L; $('cSeat').textContent = n; $('lSeat').textContent = L + n;
+  tkEl.querySelector('#tRow').textContent = L; tkEl.querySelector('#tSeat').textContent = String(n).padStart(2, '0'); tkEl.querySelector('#sSeat').textContent = L + n;
+  tkEl.querySelector('#tNo').textContent = 'No. ' + String(700 + s.i * 7).padStart(6, '0'); lapEl.querySelector('#lSeat').textContent = `Your laptop · ${L}${n}`;
 }
-function showTicket() { document.body.classList.add('ticket-open'); const t = $('ticket'); t.classList.remove('tear', 'on'); void t.offsetWidth; t.classList.add('on'); tick(.6, .08) }
-function hideTicket(instant) { document.body.classList.remove('ticket-open'); const t = $('ticket'); if (instant) { t.classList.remove('on', 'tear'); return } t.classList.add('tear'); setTimeout(() => t.classList.remove('on', 'tear'), 1000) }
 function enter() {
   if (state.mode !== 'seated') return;
-  hideTicket(false); state.entered = true; state.mode = 'playing'; tick(1.2, .12, 'pop');
-  setTimeout(showPlaying, 450);
+  state.entered = true; state.mode = 'playing'; tick(1.2, .12, 'pop');
+  if (tkA) tkA.out = clock; setTimeout(showLaptop, RMo ? 0 : 500);
 }
-function showPlaying() { $('laptop').classList.add('on'); $('chip').classList.add('on'); document.body.classList.add('is-playing'); setMapMin(true) }
-function setMapMin(min) { $('map').classList.toggle('min', min); $('mapToggle').setAttribute('aria-label', min ? 'Expand seat map' : 'Collapse seat map'); $('mapToggle').style.transform = min ? 'rotate(180deg)' : '' }
-$('enterBtn').addEventListener('click', enter);
-$('wideBtn').addEventListener('click', goWide);
-$('chipWide').addEventListener('click', goWide);
-$('chipMap').addEventListener('click', () => { go('playset'); setMapMin(false); document.body.classList.remove('is-playing'); $('laptop').classList.remove('on') });
-$('mapToggle').addEventListener('click', () => setMapMin(!$('map').classList.contains('min')));
-$('map').querySelector('.map-h').addEventListener('click', e => { if (e.target.closest('button')) return; if ($('map').classList.contains('min')) setMapMin(false) });
-if (mq.matches) setMapMin(true); // phones: the sheet starts as a peek so the hall is visible
+function showLaptop() { if (state.mode !== 'playing') return; lap.visible = true; lapA = { t0: clock } }
+lapEl.querySelector('#standUp').addEventListener('click', standUp);
 
 /* ---------------- actions (you + simulated audience) ---------------- */
 const ACT = {
@@ -1320,66 +1338,56 @@ const ACT = {
   pixel: { verb: 'sent Pixel', col: 0x8be36a, css: '#9be86f' },
   cheer: { verb: 'cheered', col: 0xff9a55, css: '#f0894a' },
 };
-const recent = new Map(); let youActed = -99, coolUntil = 0;
-function nextSlot() { const i = filled.findIndex((v, j) => v === 0 && !flyers.some(f => f.i === j)); return i }
+const recent = new Map(); let youActed = -99, coolUntil = 0, cheerT3d = -99;
+function nextSlot() { return filled.findIndex((v, j) => v === 0 && !flyers.some(f => f.i === j)) }
 function act(name, who) {
   const A = ACT[name]; if (!A) return false;
   if (completeT > 0 && clock - completeT < 7.5) return false;
-  const me = !who;
-  const s = me ? state.seat : who;
+  const me = !who, s = me ? state.seat : who;
   const u = s ? clamp(.5 + s.x / 15, .12, .88) : .5;
   let from;
-  if (me) { from = camera.position.clone().add(new THREE.Vector3(0, -.45, -.7).applyQuaternion(camera.quaternion)) }
+  if (me) { from = lap.visible ? lapAnchor.getWorldPosition(new THREE.Vector3()) : camera.position.clone().add(new THREE.Vector3(0, -.45, -.7).applyQuaternion(camera.quaternion)); youActed = clock; keyFlash = 1 }
   else { from = s.bot.dev ? s.bot.dev.clone() : local(s, 0, 1.2, 0); s.bot.flash = 1; s.bot.last = clock; recent.set(s.bot.name, clock) }
-  if (me) youActed = clock;
   state.actions++;
   const slot = nextSlot();
   const land = () => {
     if (name === 'light') { lightT = clock; sparkle(AC.x, 200, 40, '255,224,150', 110) }
-    if (name === 'cheer') { cheerT = clock }
+    if (name === 'cheer') cheerT = clock;
     if (slot >= 0) { if (name === 'pixel') { pixelPop = { t0: clock, x: u * IW }; setTimeout(() => spawnPiece(slot, u, 'rgba(96,206,74,.95)', 'pixel'), 520) } else spawnPiece(slot, u, name === 'light' ? 'rgba(236,178,52,.95)' : null) }
     state.progress = Math.min(NEED, state.progress + 1); updateProgress();
     if (state.progress >= NEED) setTimeout(complete, name === 'pixel' ? 1500 : 1100);
   };
-  if (name === 'cheer') { cheerT3d = clock; land() }
-  else shootBeam(from, u, A.col, land);
+  if (name === 'cheer') { cheerT3d = clock; land() } else shootBeam(from, u, A.col, land);
   feed(me ? null : s, name);
-  if (!me) nameTag(s, name);
+  if (!me && PROGRAM[scrI].id === 'playset') nameTag(s, name);
   return true;
 }
-let cheerT3d = -99;
+let keyFlash = 0;
 function complete() {
   if (completeT > 0 && clock - completeT < 7.5) return;
   completeT = clock; resetT = -99;
   for (let i = 0; i < NEED; i++) if (!filled[i]) filled[i] = .001;
   sparkle(AC.x, 190, 80, '255,236,180', 160);
   burstConfetti(); tick(1.4, .14, 'pop'); setTimeout(() => tick(1.8, .12, 'pop'), 140);
-  feedLine(`<b>The arch is complete</b> — built by ${new Set([...recent.keys()]).size + (youActed > 0 ? 1 : 0)} people`);
+  feedLine(`<b>The arch is complete</b> — built by ${recent.size + (youActed > 0 ? 1 : 0)} people`);
   setTimeout(() => { resetT = clock }, 6000);
   setTimeout(() => { filled.fill(0); state.progress = 0; resetT = -99; updateProgress() }, 7500);
 }
-function updateProgress() { $('lProg').textContent = `Arch ${state.progress} / ${NEED}`; $('lBar').style.width = (state.progress / NEED * 100) + '%' }
-const feedEl = $('feed');
-function feedLine(html) { const d = document.createElement('div'); d.innerHTML = html; feedEl.prepend(d); while (feedEl.children.length > 3) feedEl.lastChild.remove() }
+function updateProgress() { lapEl.querySelector('#lProg').textContent = `Piece ${state.progress} of ${NEED}`; lapEl.querySelector('#lBar').style.width = (state.progress / NEED * 100) + '%' }
+function feedLine(html) { lapEl.querySelector('#feed').innerHTML = html }
 function feed(s, name) { feedLine(s ? `<b>${s.bot.name}</b> · Row ${LET[s.r]} ${ACT[name].verb}` : `<b>You</b> ${ACT[name].verb}`) }
 const tags = [];
 function nameTag(s, name) {
   if (tags.length > 3) { tags[0].el.remove(); tags.shift() }
   const el = document.createElement('div'); el.className = 'tag'; el.style.setProperty('--c', ACT[name].css);
   el.innerHTML = `<i></i><b>${s.bot.name}</b> · Row ${LET[s.r]} ${ACT[name].verb}`; $('tags').appendChild(el);
-  tags.push({ el, p: local(s, 0, 1.55, .1), t0: clock });
+  tags.push({ el, p: local(s, 0, 1.6, .1), t0: clock });
 }
-document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => {
-  if (performance.now() < coolUntil) return; coolUntil = performance.now() + 450;
-  if (act(b.dataset.a)) { b.classList.add('cool'); setTimeout(() => b.classList.remove('cool'), 450) } else toast('Hold on — the arch is celebrating!');
+const actBtns = [...lapEl.querySelectorAll('.a')];
+actBtns.forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); if (performance.now() < coolUntil) return; coolUntil = performance.now() + 450;
+  if (!act(b.dataset.a)) toast('Hold on: the arch is celebrating!');
 }));
-addEventListener('keydown', e => {
-  if (e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.target.closest && e.target.closest('input, textarea')) return;
-  if (state.mode === 'playing' && PROGRAM[scrI].id === 'playset' && '1234'.includes(e.key)) { const b = document.querySelectorAll('.act')[+e.key - 1]; b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); b.click() }
-  if (e.key === 'Escape' && state.mode !== 'wide' && state.mode !== 'intro') goWide();
-  if (e.key === 'Enter' && state.mode === 'seated' && PROGRAM[scrI].id === 'playset') enter();
-});
 let botNext = 2.5;
 function botStep() {
   if (clock < botNext || state.mode === 'intro' || PROGRAM[scrI].id !== 'playset') return;
@@ -1387,57 +1395,155 @@ function botStep() {
   const s = bots[(Math.random() * bots.length) | 0]; if (!s) return;
   const r = Math.random(); act(r < .58 ? 'place' : r < .74 ? 'light' : r < .86 ? 'pixel' : 'cheer', s);
 }
-
-/* ---------------- play / pause + timecode ---------------- */
-$('ppBtn').addEventListener('click', () => {
-  playing = !playing; document.body.classList.toggle('paused', !playing);
-  $('ppBtn').setAttribute('aria-label', playing ? 'Pause the screen' : 'Play the screen');
-  $('ppIco').innerHTML = playing ? '<rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/>' : '<path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/>';
-});
-const tcEl = $('tc'); let tcAcc = 0;
 const p2 = n => String(n).padStart(2, '0');
-function tcText(f) { const ff = f % 24, s = Math.floor(f / 24); return `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}:${p2(ff)}` }
+const tcText = f => { const ff = f % 24, s = Math.floor(f / 24); return `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}:${p2(ff)}` };
 
-/* ---------------- pointer: hover / pick / look-around ---------------- */
+/* ---------------- screenings: go() moves the camera, the marquee, the plaque, the screen ---------------- */
+const dotList = $('dotList');
+dotList.innerHTML = PROGRAM.map((p, i) => `<li><button class="dot" type="button" data-i="${i}" aria-label="Screening ${p.n}: ${p.title}">${+p.n}</button></li>`).join('');
+dotList.addEventListener('click', e => { const b = e.target.closest('.dot'); if (b) go(+b.dataset.i) });
+let lastGo = -9;
+function go(x, opts = {}) {
+  const i = typeof x === 'number' ? clamp(Math.round(x), 0, PROGRAM.length - 1) : PROGRAM.findIndex(p => p.id === x);
+  if (i < 0 || (i === scrI && !opts.force)) return false;
+  const from = scrI, P = PROGRAM[i]; scrI = i; lastGo = clock;
+  PROGRAM.forEach(p => document.body.classList.toggle('s-' + p.id, p === P));
+  dotList.querySelectorAll('.dot').forEach((b, j) => b.toggleAttribute('aria-current', j === i));
+  $('dotT').textContent = `${P.n} · ${P.title}`;
+  pjT.textContent = P.title; pjR.textContent = `Reel ${P.n}`;
+  if (location.hash !== '#' + P.id) try { history.replaceState(null, '', '#' + P.id) } catch (e) { }
+  mqEl.querySelectorAll('button').forEach((b, j) => {
+    b.classList.toggle('on', j === i);
+    if (!opts.instant && !RMo && (j === i || j === from)) b.querySelectorAll('.lt').forEach((l, q) => { l.classList.remove('flip'); void l.offsetWidth; l.style.animationDelay = (q * .035) + 's'; l.classList.add('flip') });
+  });
+  fillDisplay(P, opts.instant);
+  if (!opts.instant) { trans = { t0: clock, from, to: i }; tick(.7, .1) }
+  if (P.id !== 'playset') { rig.visible = false; tkA = null; lap.visible = false; lapLight.intensity = 0; setHover(null) }
+  if (book.visible) closeProgram();
+  if (opts.noFly) return true;
+  const toSeat = P.id === 'playset' && state.seat && state.sitPref;
+  const target = toSeat ? seatShot(state.seat) : stationShot(P.id);
+  if (toSeat) placeRig(state.seat);
+  if (opts.instant) { shot.pos.copy(target.pos); shot.look.copy(target.look); shot.fovH = target.fovH; fly = null; if (state.mode !== 'intro') arrive(); else if (toSeat) arrive() }
+  else { state.mode = 'flying'; state.flying = true; flyTo(target, P.id === 'boxoffice' || from === PROGRAM.findIndex(p => p.id === 'boxoffice') ? 1.8 : 1.5, arrive, P.id !== 'boxoffice') }
+  return true;
+}
+function step(d) { if (clock - lastGo < .55) return; go((scrI + d + PROGRAM.length) % PROGRAM.length) }
+addEventListener('hashchange', () => { const i = PROGRAM.findIndex(p => '#' + p.id === location.hash); if (i >= 0) go(i) });
+let wArm = true, wAcc = 0, wIdle = 0;
+addEventListener('wheel', e => {
+  if (!full3d || bookletOpen() || book.visible || e.target.closest('.w-card, .w-pg, .booklet')) return;
+  wAcc += e.deltaY + e.deltaX; clearTimeout(wIdle); wIdle = setTimeout(() => { wAcc = 0; wArm = true }, 280);
+  if (wArm && Math.abs(wAcc) > 36) { wArm = false; step(Math.sign(wAcc)) }
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || bookletOpen() || e.target.closest('input, textarea, select')) return;
+  if (book.visible) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); flipTo(bookCur + 1) } if (e.key === 'ArrowLeft') { e.preventDefault(); flipTo(bookCur - 1) }
+    if (e.key === 'Escape') closeProgram(); return;
+  }
+  if (!full3d) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); step(1) }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1) }
+  if (state.mode === 'playing' && PROGRAM[scrI].id === 'playset' && '1234'.includes(e.key)) { const b = actBtns[+e.key - 1]; b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); b.click() }
+  if (e.key === 'Enter' && state.mode === 'seated') enter();
+  if (e.key === 'Escape' && sitting()) standUp();
+  if (e.key === 'p' || e.key === 'P') openProgram();
+});
+function dip() { if (!trans || RMo) return 0; const k = (clock - trans.t0) / TRANS; return k < 1 ? Math.sin(Math.PI * clamp(k, 0, 1)) : 0 }
+
+/* ---------------- pointer: raycast objects in the hall ---------------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let down = null;
-function pick(e) {
-  if (PROGRAM[scrI].id !== 'playset') return null;
-  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObject(velvet, false)[0]; return hit ? seats[hit.instanceId] : null;
+let down = null, swiped = false, sw = null;
+function hitAt(e) {
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const objs = clickables.filter(c => visibleChain(c.obj)).map(c => c.obj); if (PROGRAM[scrI].id === 'playset' && !book.visible) objs.push(velvet);
+  const hit = ray.intersectObjects(objs, true)[0]; if (!hit) return null;
+  if (hit.object === velvet) return { seat: seats[hit.instanceId] };
+  for (let o = hit.object; o; o = o.parent) { const c = clickables.find(q => q.obj === o); if (c) return { c } }
+  return null;
 }
 canvas.addEventListener('pointermove', e => {
-  mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1;
-  if (down && e.pointerType !== 'mouse' && (state.mode === 'playing' || state.mode === 'seated')) { look.ty = clamp(look.ty - (e.clientX - down.lx) * .004, -.5, .5); look.tp = clamp(look.tp - (e.clientY - down.ly) * .003, -.22, .22); down.lx = e.clientX; down.ly = e.clientY }
+  const r = canvas.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * 2 - 1; mouse.y = (e.clientY - r.top) / r.height * 2 - 1;
+  if (down && e.pointerType !== 'mouse' && sitting()) { look.ty = clamp(look.ty - (e.clientX - down.lx) * .004, -.5, .5); look.tp = clamp(look.tp - (e.clientY - down.ly) * .003, -.22, .22); down.lx = e.clientX; down.ly = e.clientY }
   if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true;
-  if (e.pointerType === 'mouse' && !state.flying && state.mode !== 'intro') setHover(pick(e));
+  if (e.pointerType === 'mouse' && !state.flying && state.mode !== 'intro') {
+    const hh = hitAt(e); setHover(hh && hh.seat || null);
+    document.body.classList.toggle('cur-pointer', !!hh && (!!hh.c || (hh.seat && !hh.seat.taken))); document.body.classList.toggle('cur-no', !!hh && !!hh.seat && hh.seat.taken);
+  }
 });
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false } });
-let swiped = false;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; if (e.pointerType !== 'mouse') sw = { x: e.clientX, y: e.clientY, t: performance.now() } });
+canvas.addEventListener('pointerup', e => { if (!sw || !full3d) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt2 = performance.now() - sw.t; sw = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt2 < 600) { swiped = true; step(dx < 0 ? 1 : -1) } });
 addEventListener('pointerup', e => {
   if (swiped) { swiped = false; down = null; return }
-  if (down && !down.moved && e.target === canvas && !state.flying) { const s = pick(e); if (s) { if (s !== state.seat || state.mode === 'wide') choose(s) } }
+  if (down && !down.moved && e.target === canvas && !state.flying && full3d) {
+    const hh = hitAt(e);
+    if (hh && hh.c) hh.c.fn();
+    else if (hh && hh.seat && (hh.seat !== state.seat || !sitting())) choose(hh.seat);
+  }
   down = null;
 });
 canvas.addEventListener('pointerleave', () => { if (!touch) setHover(null) });
 
-/* ---------------- counter ---------------- */
-function counters() {
-  $('nWatch').textContent = people.length + (state.seat ? 1 : 0);
-  let b = 0; recent.forEach(t => { if (clock - t < 25) b++ }); if (clock - youActed < 25) b++;
-  $('nBuild').textContent = b;
+/* ---------------- the flat, accessible printed program (overlay) + the phone page ---------------- */
+const bk = $('booklet');
+const bookletOpen = () => !bk.hidden;
+function bookletHtml(phone) {
+  const figs = P => `<div class="bk-figs">${P.stills.map(s => `<figure><img src="${IMG + s[0]}" alt="${s[1]}" loading="lazy" class="${s[2] ? 'ct' : ''}"><figcaption>${s[1]}</figcaption></figure>`).join('')}</div>`;
+  return `
+  <header class="bk-cover"><small>Playset Cinema · Justin Massion presents</small><h1 ${phone ? '' : 'id="bkTitle"'}>Tonight's <em>program</em></h1><p>A portfolio in six screenings — from meet-the-director to a feature where every seat is a controller.</p></header>
+  <ol class="bk-toc">${PROGRAM.map(p => `<li><i>${p.n}</i><a href="#${phone ? 'mp' : 'bk'}-${p.id}">${p.title}</a><span></span><small>${p.kind} · ${p.runtime}</small></li>`).join('')}</ol>
+  ${PROGRAM.map(p => `<section class="bk-s" id="${phone ? 'mp' : 'bk'}-${p.id}" data-id="${p.id}"><span class="no" aria-hidden="true">${p.n}</span><p class="k">Screening ${p.n} · ${p.kind}</p><h2>${p.head}</h2>
+    ${p.id === 'boxoffice' ? '' : figs(p)}${p.body.map(b => `<p>${b}</p>`).join('')}
+    <dl>${p.meta.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl>
+    ${p.id === 'director' ? `<p class="k" style="margin-top:22px">On the shelf</p><h2 style="font-size:28px">${ACADEMY.title}</h2><p>${ACADEMY.line}</p><ul class="bk-books">${ACADEMY.books.map(b => `<li>${b[0]}<small>${b[1]}</small></li>`).join('')}</ul>` : ''}
+    ${p.id === 'boxoffice' ? `<p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></p><p style="font-size:15px;opacity:.75">Instagram · LinkedIn · YouTube</p>` : ''}
+    <button class="bk-go" type="button" data-go="${p.id}">${p.id === 'boxoffice' ? 'Walk to the box office' : 'Watch it in the cinema'} →</button></section>`).join('')}
+  <p class="bk-end">End of program · enjoy the show</p>`;
+}
+$('bkIn').innerHTML = bookletHtml(false);
+$('mpIn').innerHTML = bookletHtml(true);
+let bkReturn = null;
+function openBooklet(id) {
+  bkReturn = document.activeElement; bk.hidden = false; requestAnimationFrame(() => bk.classList.add('on'));
+  const el = id && $('bk-' + id); $('bk').scrollTop = el ? el.offsetTop - 60 : 0; setTimeout(() => $('bkClose').focus({ preventScroll: true }), 30);
+}
+function closeBooklet() { bk.classList.remove('on'); setTimeout(() => { bk.hidden = true }, 350); bkReturn && bkReturn.focus && bkReturn.focus({ preventScroll: true }) }
+$('readBtn').addEventListener('click', () => openBooklet(PROGRAM[scrI].id));
+$('bkClose').addEventListener('click', closeBooklet);
+bk.addEventListener('click', e => {
+  if (e.target === bk) return closeBooklet();
+  const g = e.target.closest('[data-go]'); if (g) { closeBooklet(); go(g.dataset.go) }
+  const a = e.target.closest('.bk-toc a'); if (a) { e.preventDefault(); const t = $(a.getAttribute('href').slice(1)); $('bk').scrollTo({ top: t.offsetTop - 60, behavior: RMo ? 'auto' : 'smooth' }) }
+});
+bk.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeBooklet() }
+  if (e.key === 'Tab') { const f = [...bk.querySelectorAll('button, a[href]')]; if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
+});
+// phone: the page drives the header cinema; "Take your seat" enters full 3D
+function setFull3d(on, id) {
+  full3d = on; document.body.classList.toggle('page', !on); document.body.classList.toggle('full3d', on && mq.matches);
+  if (on) scrollTo(0, 0); resize();
+  if (id) go(id, { force: true }); else { const s = stationShot(PROGRAM[scrI].id); if (!sitting()) { shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH } }
+  if (!on) { const t = $('mp-' + PROGRAM[scrI].id); t && t.scrollIntoView({ block: 'start' }) }
+}
+$('takeSeat').addEventListener('click', () => setFull3d(true, 'playset'));
+$('exit3d').addEventListener('click', () => setFull3d(false));
+$('mpIn').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) setFull3d(true, g.dataset.go); const a = e.target.closest('.bk-toc a'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: RMo ? 'auto' : 'smooth' }) } });
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => { if (full3d) return; const v = es.filter(x => x.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (v) go(v.target.dataset.id) }, { rootMargin: '-35% 0px -45% 0px', threshold: [0, .25, .5] });
+  document.querySelectorAll('#mpIn .bk-s').forEach(s => io.observe(s));
 }
 
 /* ---------------- loop ---------------- */
-const tmpP = new THREE.Vector3(), lidCol = new THREE.Color();
+const tmpP = new THREE.Vector3(), lidCol = new THREE.Color(), fwd = new THREE.Vector3(), upv = new THREE.Vector3();
 let last = performance.now(), ctrTimer = 0, frameN = 0;
 addEventListener('preshow:done', () => { if (state.mode === 'intro') state.mode = 'wide' });
 if (window.__introDone) state.mode = 'wide';
 function frame(now) {
-  // the clock follows real time (so flights keep their duration on slow GPUs); dt is capped for integration only
   const raw = Math.min(.5, (now - last) / 1000), dt = Math.min(.05, raw); last = now; clock += raw; frameN++;
   if (playing) { screenTime += raw; tcAcc += raw * 24; while (tcAcc >= 1) { tcAcc--; frames24++ } }
-  tcEl.textContent = tcText(frames24);
+  if (frameN % 2 === 0) pjC.textContent = tcText(frames24);
   const DIP = dip(), H = (window.__house ?? 0), PJ = (window.__projector ?? 1) * (1 - .8 * DIP);
   const comp = completeT > 0 && clock - completeT < 6.5, ck = comp ? smooth(0, .4, clock - completeT) * (1 - smooth(5, 6.5, clock - completeT)) : 0;
   const lk = Math.max(0, 1 - (clock - lightT) / 1.4);
@@ -1445,20 +1551,19 @@ function frame(now) {
   // camera
   if (fly) {
     const k = window.__scrub != null ? window.__scrub : clamp((clock - fly.t0) / fly.dur, 0, 1), e = ease(k);
-    fly.curve.getPoint(e, shot.pos); shot.look.lerpVectors(fly.l0, fly.l1, ease(clamp(k * 1.15, 0, 1))); shot.fovH = lerp(fly.f0, fly.f1, e);
+    fly.curve.getPoint(e, shot.pos); shot.look.lerpVectors(fly.l0, fly.l1, ease(clamp(k * 1.1, 0, 1))); shot.fovH = lerp(fly.f0, fly.f1, e);
     if (k >= 1) { const d = fly.done; fly = null; d && d() }
   }
-  const seated = state.mode === 'seated' || state.mode === 'playing';
-  if (seated && !touch) { look.ty = -mouse.x * .32; look.tp = -mouse.y * .12 }
-  if (!seated) { look.ty = 0; look.tp = 0 }
+  if (sitting() && !touch && !book.visible) { const lower = mouse.y > .05; look.ty = lower ? 0 : -mouse.x * .22; look.tp = lower ? 0 : -mouse.y * .08 }
+  if (!sitting()) { look.ty = 0; look.tp = 0 }
   look.yaw = lerp(look.yaw, look.ty, 1 - Math.pow(.02, dt)); look.pitch = lerp(look.pitch, look.tp, 1 - Math.pow(.02, dt));
   camera.position.copy(shot.pos);
-  if (state.mode === 'wide' || state.mode === 'intro') camera.position.add(tmpP.set(Math.sin(clock * .13) * .18 + mouse.x * .35, Math.sin(clock * .17) * .08 - mouse.y * .18, 0));
+  if (!sitting() && !fly && !RMo && !book.visible) camera.position.add(tmpP.set(Math.sin(clock * .13) * .05 + mouse.x * .06, Math.sin(clock * .17) * .03 - mouse.y * .04, 0));
   camera.lookAt(shot.look); camera.rotateY(look.yaw); camera.rotateX(look.pitch);
   const f = vfov(shot.fovH); if (Math.abs(camera.fov - f) > .01) { camera.fov = f; camera.updateProjectionMatrix() }
 
-  // lighting: house lights, screen light, sconces
-  const flick = playing ? .94 + Math.random() * .06 : .97;
+  // lighting
+  const flick = playing && !RMo ? .94 + Math.random() * .06 : .97;
   const scrB = PJ * flick * (1 + ck * .12 + lk * .08);
   screenMat.color.setRGB(1.02 * scrB, 1.0 * scrB, .97 * scrB);
   screenLight.intensity = 3.6 * scrB; spill.intensity = 4 * scrB;
@@ -1466,7 +1571,16 @@ function frame(now) {
   const pulse = (1 + ck * (.5 + .5 * Math.sin(clock * 9)) + lk * .5) * (1 - .55 * DIP);
   sconceLights.forEach(L => L.intensity = (4.5 + H * 6) * pulse);
   shadeMat.color.setRGB(2.1 * pulse, 1.25 * pulse, .66 * pulse); washMat.color.setRGB(.5 * pulse * (1 + H * .6), .36 * pulse * (1 + H * .6), .26 * pulse * (1 + H * .6));
+  spot.intensity = 22 * (1 - .4 * DIP);
   beamUniforms.uTime.value = clock; beamUniforms.uI.value = (.11 + ck * .05) * PJ; dustUniforms.uTime.value = clock; dustUniforms.uA.value = PJ;
+
+  // bulbs chase, reels spin, poster flips, bell rings
+  const ph = RMo ? 0 : Math.floor(clock * 7);
+  bulbSets.forEach(m => { for (let i = 0; i < m.count; i++) { const on = RMo || (i + ph) % 3 !== 0, k2 = (on ? 1 : .35) * (1 + ck * .6); lidCol.setRGB(2.1 * k2, 1.45 * k2, .8 * k2); m.setColorAt(i, lidCol) } m.instanceColor.needsUpdate = true });
+  if (playing && !RMo) reels.forEach((r, i) => r.rotation.z -= raw * (i ? 1.6 : 1.25));
+  if (posterFlip) { const k = (clock - posterFlip.t0) / .7; if (k >= .5 && !posterFlip.done) { posterFlip.done = true; posterMat.map = tex(posterFlip.src); posterMat.needsUpdate = true } poster.scale.x = Math.max(.02, Math.abs(Math.cos(Math.min(1, k) * Math.PI))); if (k >= 1) { poster.scale.x = 1; posterFlip = null } }
+  const bk2 = clock - bellT; dome.rotation.z = bk2 < .6 ? Math.sin(bk2 * 40) * .08 * (1 - bk2 / .6) : 0;
+  props.forEach((p, i) => { p.position.y += Math.sin(clock * 2.2 + i) * .0004 });
 
   // devices flicker; acting bots flash
   const gc = glowGeo.attributes.color;
@@ -1480,6 +1594,36 @@ function frame(now) {
   if (lids.instanceColor) lids.instanceColor.needsUpdate = true; if (phoneMesh.instanceColor) phoneMesh.instanceColor.needsUpdate = true; gc.needsUpdate = true;
   if (clock - cheerT3d < 2) placePeople(clock, cheerT3d); else if (clock - cheerT3d < 2.1) placePeople(clock, 0);
 
+  // seat lights: people "join" while Playset Cinema is on
+  const inPlay = PROGRAM[scrI].id === 'playset' && state.mode !== 'intro';
+  joinN = inPlay ? Math.min(joinOrder.length, joinN + raw * 9) : Math.max(0, joinN - raw * 30);
+  const jn = Math.floor(joinN);
+  if (jn !== joinShown) { joinOrder.forEach((s, q) => seatLights.setColorAt(s.i, q < jn ? ONC : OFF)); if (state.seat) seatLights.setColorAt(state.seat.i, inPlay ? ONC : OFF); seatLights.instanceColor.needsUpdate = true; joinShown = jn; $('nWatch').textContent = jn + (state.seat && state.sitPref ? 1 : 0) }
+
+  // your seat: ticket emerges from the dispenser, then settles (curled) in front of you
+  if (tkA) {
+    const t = clock - tkA.t0, k1 = RMo ? 1 : clamp(t / .8, 0, 1), k2 = RMo ? 1 : ease(clamp((t - .95) / .85, 0, 1));
+    const sy = .99 + .1 * ease(k1);
+    tkAnchor.position.set(lerp(0, .02, k2), lerp(sy, 1.255, k2), lerp(-.965, -.47, k2));
+    tkAnchor.rotation.set(lerp(0, -.4, k2), 0, lerp(0, .05, k2));
+    tkEl.style.clipPath = k1 < 1 ? `inset(0 0 ${(1 - k1) * 100}% 0)` : 'none';
+    if (tkA.out) { const o = clamp((clock - tkA.out) / .55, 0, 1); tkAnchor.position.y += o * .12; tkAnchor.position.z -= o * .1; tkEl.style.opacity = 1 - o; if (o >= 1) { tkA = null; tkEl.style.opacity = 1 } } else tkEl.style.opacity = 1;
+  }
+  if (lap.visible && lapA) {
+    const t = clock - lapA.t0, k1 = RMo ? 1 : ease(clamp(t / .7, 0, 1)), k2 = RMo ? 1 : ease(clamp((t - .3) / .8, 0, 1));
+    lap.position.y = lerp(.8, 1.07, k1); lid.rotation.x = lerp(1.45, -.26, k2); lapLight.intensity = .5 * k2;
+  }
+  keyFlash = Math.max(0, keyFlash - dt * 2.5);
+  if (lap.visible) { for (let i = 0; i < keyCount; i++) { const k3 = .35 + .1 * Math.sin(clock * 3 + i) + keyFlash * (i % 5 === (frameN >> 2) % 5 ? 1.6 : .4); lidCol.setRGB(.5 * k3, .9 * k3, .75 * k3); keys.setColorAt(i, lidCol) } keys.instanceColor.needsUpdate = true }
+
+  // the 3D program, held in front of you
+  if (book.visible) {
+    camera.getWorldDirection(fwd); upv.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    book.position.copy(camera.position).addScaledVector(fwd, portrait() ? .95 : .6).addScaledVector(upv, -.015); book.quaternion.copy(camera.quaternion);
+    const ts = bookCur === 0 ? -PW / 2 : bookCur === leaves.length ? PW / 2 : 0; bookShift = lerp(bookShift, ts, RMo ? 1 : 1 - Math.pow(.001, raw)); bookIn.position.x = bookShift;
+    leaves.forEach((l, i) => { const tgt = i < bookCur ? -Math.PI : 0; l.a = RMo ? tgt : lerp(l.a, tgt, 1 - Math.pow(.0008, raw)); if (Math.abs(l.a - tgt) < .01) l.a = tgt; l.pivot.rotation.y = l.a; const fl = -l.a / Math.PI; l.pivot.position.z = lerp(-(i) * .0012, -(leaves.length - 1 - i) * .0012, fl) + Math.sin(fl * Math.PI) * .03 });
+  }
+
   // beams in flight
   for (let j = beams.length - 1; j >= 0; j--) {
     const b = beams[j], k = (clock - b.t0) / b.dur;
@@ -1489,7 +1633,6 @@ function frame(now) {
     if (k > 1) b.mesh.material.uniforms.uF.value = Math.max(0, 1 - (k - 1) * 2.5);
     if (k > 1.45) { scene.remove(b.mesh, b.head); b.mesh.geometry.dispose(); b.mesh.material.dispose(); b.head.material.dispose(); beams.splice(j, 1) }
   }
-  // confetti
   if (confetti.visible) {
     let any = false;
     conf.forEach((q, i) => {
@@ -1501,167 +1644,55 @@ function frame(now) {
     });
     confetti.instanceMatrix.needsUpdate = true; if (!any) confetti.visible = false;
   }
-  // beacon shimmer
   if (selB.visible) selB.children[1].scale.setScalar(1 + .08 * Math.sin(clock * 4));
   if (hovB.visible) hovB.children[1].scale.setScalar(1 + .06 * Math.sin(clock * 5));
-
-  // name tags follow the bot's head in screen space
+  const W = vw(), Hh = vh(), sr = stage.getBoundingClientRect();
   for (let j = tags.length - 1; j >= 0; j--) {
     const g = tags[j], k = (clock - g.t0) / 2.8;
     if (k > 1) { g.el.remove(); tags.splice(j, 1); continue }
     tmpP.copy(g.p).project(camera);
-    if (tmpP.z > 1 || Math.abs(tmpP.x) > 1.1) { g.el.style.opacity = 0; continue }
-    const x = (tmpP.x + 1) / 2 * innerWidth, y = (1 - tmpP.y) / 2 * innerHeight - k * 34;
+    if (tmpP.z > 1 || Math.abs(tmpP.x) > 1.05 || sitting() && tmpP.y < -.2) { g.el.style.opacity = 0; continue }
     g.el.style.opacity = Math.min(1, k * 8) * (1 - smooth(.7, 1, k));
-    g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    g.el.style.transform = `translate(${sr.left + (tmpP.x + 1) / 2 * W}px,${sr.top + (1 - tmpP.y) / 2 * Hh - k * 34}px) translate(-50%,-100%)`;
   }
 
   botStep();
   if (now - lastDraw > 30) { drawScreen(Math.min(.1, (now - lastDraw) / 1000)); lastDraw = now }
-  if ((ctrTimer += raw) > .5) { ctrTimer = 0; counters() }
   composer.render(dt);
+  syncPanels(); css3.render(cssScene, camera);
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
-requestAnimationFrame(() => requestAnimationFrame(() => { window.__sceneReady = true; dispatchEvent(new Event('scene:ready')) }));
 
-addEventListener('resize', () => {
-  const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w / 2, h / 2);
-  if (state.mode === 'wide' && !fly) { const s = framing(scrI); shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH }
-});
-
-/* ---------------- screenings: program strip, camera framings, lower thirds ---------------- */
-function framing(i) {
-  const id = PROGRAM[i].id, P = innerWidth / innerHeight < .9, V = (a, b, c) => new THREE.Vector3(a, b, c);
-  if (id === 'playset') return wideShot();
-  const F = {
-    director: P ? [V(0, 4.3, 2.4), V(0, 1.4, -14.6), 62] : [V(2.2, 4.4, 1.2), V(-2.4, 3.1, -14.6), 64],
-    pixel: P ? [V(-1.4, 4.6, 2.6), V(.2, 1.4, -14.6), 62] : [V(-4.4, 4.8, -1.2), V(-2.4, 2.9, -14.6), 64],
-    arcade: P ? [V(1.2, 5.8, 3.0), V(-.2, 1.6, -14.6), 62] : [V(3.4, 4.6, .2), V(-2.6, 3.1, -14.6), 62],
-    systems: P ? [V(0, 7.0, 4.8), V(0, .8, -14), 60] : [V(.8, 7.2, 4.9), V(-2.8, 2.5, -14), 60],
-    boxoffice: P ? [V(-1.6, 6.4, 4.6), V(.4, 1.0, -13), 62] : [V(-4.4, 6.4, 4.6), V(2.2, 3.2, -13), 70],
-  }[id];
-  return { pos: F[0], look: F[1], fovH: F[2] };
+function resize() {
+  const w = vw(), hh = vh(); camera.aspect = w / hh; camera.updateProjectionMatrix();
+  renderer.setSize(w, hh, false); composer.setSize(w, hh); bloom.setSize(w / 2, hh / 2); css3.setSize(w, hh);
+  if (!fly && !sitting()) { const s = stationShot(PROGRAM[scrI].id); shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH }
 }
-const sitting = () => !!state.seat && (state.mode === 'seated' || state.mode === 'playing' || (state.mode === 'flying' && state.toSeat));
-const pgList = $('pgList');
-pgList.innerHTML = PROGRAM.map((p, i) => `<li><button class="pg-c" type="button" data-i="${i}" aria-label="Screening ${p.n}: ${p.title}"><i>${p.n}</i><b>${p.short}</b><small>${p.runtime}</small></button></li>`).join('');
-pgList.addEventListener('click', e => { const b = e.target.closest('.pg-c'); if (b) go(+b.dataset.i) });
-function fillLower(P) {
-  $('ltK').textContent = `Screening ${P.n} · ${P.kind}`;
-  $('ltH').innerHTML = P.head;
-  $('ltB').textContent = P.body[0];
-  $('ltM').innerHTML = P.meta.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('');
-  const cur = stillIndex(P)[0];
-  $('ltS').innerHTML = P.stills.map((s, j) => `<button type="button" data-j="${j}" class="${j === cur ? 'on' : ''}" aria-label="Show still: ${s[1]}"><img src="${IMG + s[0]}" alt="" class="${s[2] ? 'ct' : ''}"></button>`).join('');
-  $('ltS').hidden = P.stills.length < 2;
-  const nx = PROGRAM[(PROGRAM.indexOf(P) + 1) % PROGRAM.length];
-  $('ltNext').textContent = `Next: ${nx.short} →`;
-}
-$('ltS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = PROGRAM[scrI]; P.pin = +b.dataset.j; $('ltS').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); tick(1.3, .08) });
-$('ltNext').addEventListener('click', () => step(1));
-$('ltMore').addEventListener('click', () => openBooklet(PROGRAM[scrI].id));
-let lastGo = -9;
-function go(x, opts = {}) {
-  const i = typeof x === 'number' ? clamp(Math.round(x), 0, PROGRAM.length - 1) : PROGRAM.findIndex(p => p.id === x);
-  if (i < 0 || (i === scrI && !opts.force)) return false;
-  const from = scrI, P = PROGRAM[i]; scrI = i; lastGo = clock;
-  PROGRAM.forEach(p => document.body.classList.toggle('s-' + p.id, p === P));
-  pgList.querySelectorAll('.pg-c').forEach((b, j) => { b.classList.toggle('on', j === i); b.toggleAttribute('aria-current', j === i) });
-  const on = pgList.querySelector('.pg-c.on'); if (on) { const pr = $('program'); if (pr.scrollWidth > pr.clientWidth) pr.scrollTo({ left: on.offsetLeft - pr.clientWidth / 2 + on.offsetWidth / 2, behavior: opts.instant ? 'auto' : 'smooth' }) }
-  $('nowT').textContent = mq.matches ? P.short : P.title; $('nowR').textContent = `Reel ${P.n} · Screen 1`;
-  if (location.hash !== '#' + P.id) try { history.replaceState(null, '', '#' + P.id) } catch (e) { }
-  fillLower(P);
-  $('lower').classList.toggle('on', P.id !== 'playset' && P.id !== 'boxoffice');
-  $('booth').classList.toggle('on', P.id === 'boxoffice');
-  $('chip').classList.toggle('on', sitting() && (state.entered || P.id !== 'playset'));
-  if (P.id !== 'playset') { if (state.mode === 'seated') hideTicket(true); setHover(null) }
-  else if (state.mode === 'seated') showTicket();
-  if (!opts.instant) { trans = { t0: clock, from, to: i }; tick(.7, .1) }
-  // the camera eases to a framing for this screening, unless the viewer is in their seat
-  if (opts.instant) { if (!sitting()) { const s = framing(i); shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH } }
-  else if (!sitting()) { state.mode = 'flying'; state.flying = true; state.toSeat = false; putBeacon(selB, state.seat); flyTo(framing(i), 1.5, () => { state.flying = false; state.mode = 'wide' }, false) }
-  return true;
-}
-function step(d) { if (clock - lastGo < .55) return; go((scrI + d + PROGRAM.length) % PROGRAM.length) }
-addEventListener('hashchange', () => { const i = PROGRAM.findIndex(p => '#' + p.id === location.hash); if (i >= 0) go(i) });
-// wheel / trackpad: one screening per gesture (re-arms after the wheel goes quiet)
-let wArm = true, wAcc = 0, wIdle = 0;
-addEventListener('wheel', e => {
-  if (bookletOpen() || e.target.closest('.booth, .lower, .map, .laptop, .program')) return;
-  wAcc += e.deltaY + e.deltaX; clearTimeout(wIdle); wIdle = setTimeout(() => { wAcc = 0; wArm = true }, 280);
-  if (wArm && Math.abs(wAcc) > 36) { wArm = false; step(Math.sign(wAcc)) }
-}, { passive: true });
-addEventListener('keydown', e => {
-  if (e.altKey || e.metaKey || e.ctrlKey || bookletOpen() || e.target.closest('input, textarea, select')) return;
-  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); step(1) }
-  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1) }
-});
-// swipe on the hall (phones): a quick horizontal flick steps the program
-let sw = null;
-canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sw = { x: e.clientX, y: e.clientY, t: performance.now() } });
-canvas.addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt2 = performance.now() - sw.t; sw = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt2 < 600) { swiped = true; step(dx < 0 ? 1 : -1) } });
-// lights dip on the reel change
-function dip() { if (!trans) return 0; const k = (clock - trans.t0) / TRANS; return k < 1 ? Math.sin(Math.PI * clamp(k, 0, 1)) : 0 }
-
-/* ---------------- box office ---------------- */
-$('boForm').addEventListener('submit', e => {
-  e.preventDefault(); const f = new FormData(e.target), n = (f.get('name') || '').trim(), m = (f.get('email') || '').trim(), t = (f.get('msg') || '').trim();
-  const href = `mailto:${EMAIL}?subject=${encodeURIComponent('Booking a screening' + (n ? ' — ' + n : ''))}&body=${encodeURIComponent(t + '\n\n— ' + n + (m ? ' <' + m + '>' : ''))}`;
-  tick(1.2, .12, 'pop'); location.href = href;
-});
-
-/* ---------------- the printed program (skimmable, accessible) ---------------- */
-const bk = $('booklet');
-const bookletOpen = () => !bk.hidden;
-function renderBooklet() {
-  const figs = P => `<div class="bk-figs">${P.stills.map(s => `<figure><img src="${IMG + s[0]}" alt="${s[1]}" loading="lazy" class="${s[2] ? 'ct' : ''}"><figcaption>${s[1]}</figcaption></figure>`).join('')}</div>`;
-  $('bkIn').innerHTML = `
-  <header class="bk-cover"><small>Playset Cinema · Justin Massion presents</small><h1 id="bkTitle">Tonight's <em>program</em></h1><p>A portfolio in six screenings — from meet-the-director to a feature where every seat is a controller.</p></header>
-  <ol class="bk-toc">${PROGRAM.map(p => `<li><i>${p.n}</i><a href="#bk-${p.id}">${p.title}</a><span></span><small>${p.kind} · ${p.runtime}</small></li>`).join('')}</ol>
-  ${PROGRAM.map(p => `<section class="bk-s" id="bk-${p.id}"><span class="no" aria-hidden="true">${p.n}</span><p class="k">Screening ${p.n} · ${p.kind}</p><h2>${p.head}</h2>
-    ${p.id === 'boxoffice' ? '' : figs(p)}${p.body.map(b => `<p>${b}</p>`).join('')}
-    <dl>${p.meta.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl>
-    ${p.id === 'director' ? `<p class="k" style="margin-top:22px">On the shelf</p><h2 style="font-size:28px">${ACADEMY.title}</h2><p>${ACADEMY.line}</p><ul class="bk-books">${ACADEMY.books.map(b => `<li>${b[0]}<small>${b[1]}</small></li>`).join('')}</ul>` : ''}
-    ${p.id === 'boxoffice' ? `<p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></p><p style="font-size:14px;opacity:.7">Placeholder address · Instagram, LinkedIn and YouTube links coming soon.</p>` : ''}
-    <button class="bk-go" type="button" data-go="${p.id}">${p.id === 'boxoffice' ? 'Go to the box office' : 'Watch it on the big screen'} →</button></section>`).join('')}
-  <p class="bk-end">End of program · enjoy the show</p>`;
-}
-renderBooklet();
-let bkReturn = null;
-function openBooklet(id) {
-  bkReturn = document.activeElement; bk.hidden = false; requestAnimationFrame(() => bk.classList.add('on'));
-  const el = id && $('bk-' + id); $('bk').scrollTop = el ? el.offsetTop - 60 : 0; setTimeout(() => $('bkClose').focus({ preventScroll: true }), 30);
-}
-function closeBooklet() { bk.classList.remove('on'); setTimeout(() => { bk.hidden = true }, 350); bkReturn && bkReturn.focus && bkReturn.focus({ preventScroll: true }) }
-$('pgBook').addEventListener('click', () => openBooklet());
-$('bkClose').addEventListener('click', closeBooklet);
-bk.addEventListener('click', e => {
-  if (e.target === bk) return closeBooklet();
-  const g = e.target.closest('[data-go]'); if (g) { closeBooklet(); go(g.dataset.go) }
-  const a = e.target.closest('.bk-toc a'); if (a) { e.preventDefault(); const t = $(a.getAttribute('href').slice(1)); $('bk').scrollTo({ top: t.offsetTop - 60, behavior: 'smooth' }) }
-});
-bk.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { e.stopPropagation(); closeBooklet() }
-  if (e.key === 'Tab') { const f = [...bk.querySelectorAll('button, a[href]')]; if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
-});
-
+addEventListener('resize', resize);
+resize();
 go(scrI, { instant: true, force: true });
+requestAnimationFrame(frame);
+// ready = first frames drawn + textures in (or a timeout); the pre-show and the loader wait for it
+let readySent = false;
+function sendReady() { if (readySent) return; readySent = true; window.__sceneReady = true; $('loader').classList.add('done'); dispatchEvent(new Event('scene:ready')) }
+(function waitReady(t0) { if ((assetsReady && frameN > 2) || performance.now() - t0 > 9000) sendReady(); else setTimeout(() => waitReady(t0), 120) })(performance.now());
 
 /* ---------------- debug / QA hook ---------------- */
 const findSeat = (row, seat) => { const r = typeof row === 'string' ? LET.indexOf(row.toUpperCase()) : row - 1; const k = seat - 1; let s = seats.find(q => q.r === r && q.k === k); if (s && s.taken) s = seats.filter(q => q.r === r && !q.taken).sort((a, b) => Math.abs(a.k - k) - Math.abs(b.k - k))[0]; return s };
 window.__cinema = {
-  sit(row = 'F', seat = 7) { window.__finishIntro && window.__finishIntro(); const s = findSeat(row, seat); choose(s); return s ? labelOf(s) : null },
-  go(x) { window.__finishIntro && window.__finishIntro(); return go(x) }, program: PROGRAM.map(p => p.id),
-  booklet(open = true, id) { open ? openBooklet(id) : closeBooklet() },
-  wide() { goWide() }, enter() { enter() },
+  sit(row = 'F', seat = 7) { window.__finishIntro && window.__finishIntro(); if (!full3d) setFull3d(true); const s = findSeat(row, seat); choose(s); return s ? labelOf(s) : null },
+  wide() { standUp() }, stand() { standUp() }, enter() { enter() },
   act(name = 'place') { return act(name) },
   complete() { state.progress = NEED; updateProgress(); complete() },
   hover(row, seat) { setHover(findSeat(row, seat) || null) },
-  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: people.length, frames: frameN, celebrating: completeT > 0 && clock - completeT < 6.5 } },
+  go(x) { window.__finishIntro && window.__finishIntro(); return go(x) }, program: PROGRAM.map(p => p.id),
+  booklet(open = true, id) { open ? openBooklet(id) : closeBooklet() },
+  program3d(open = true, page = 0) { open ? openProgram(page) : closeProgram() }, flip(n) { flipTo(n) },
+  full3d(on = true) { setFull3d(on) },
+  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: joinShown, frames: frameN, full3d, book: book.visible, page: bookCur, celebrating: completeT > 0 && clock - completeT < 6.5 } },
 };
 </script>
+
 <script src="../switcher.js?v=20261130" data-root="../" data-current="p"></script>
 <script src="../personality.js?v=2" data-root="../"></script>
 </body>
