@@ -18,6 +18,7 @@
     { id: 'm', label: 'M', name: 'Ride ticket', path: 'm/' },
     { id: 'n', label: 'N', name: 'Night desktop', path: 'n/' },
     { id: 'o', label: 'O', name: 'World run', path: 'o/' },
+    { id: 'p', label: 'P', name: 'Playset cinema', path: 'p/' },
   ];
   const me = document.currentScript;
   const root = (me && me.dataset.root) || '';
