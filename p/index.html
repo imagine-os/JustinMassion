@@ -37,7 +37,7 @@ a{color:inherit}
 #c3 *{pointer-events:none}
 #c3 .w,#c3 .w *{pointer-events:auto}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(5,3,2,.55) 100%)}
-.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.055;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.042;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .cur-pointer #gl{cursor:pointer}.cur-no #gl{cursor:not-allowed}
 .fallback{position:absolute;inset:0;background:#0b0706 url(../assets/img/playset-cinema-hall.webp) center/cover no-repeat;opacity:.6}
@@ -95,17 +95,14 @@ body:not(.s-playset) .live{opacity:0;pointer-events:none}
 .w-mq .lt.flip{animation:flip .5s cubic-bezier(.3,.7,.3,1) both}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 /* brass plaque (engraved) */
-.w-plq{width:700px;height:778px;padding:56px 54px 40px;color:#2c1b0a;text-shadow:0 1px 0 rgba(255,236,190,.45)}
-.w-plq .in{transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
-.w-plq.swap .in{opacity:0;transform:translateY(16px)}
-.w-plq .k{margin:0 0 18px;font:600 22px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#5a3a18}
-.w-plq h2{margin:0 0 26px;font:400 70px/.98 var(--serif);letter-spacing:-.01em}
+.w-plq{width:760px;padding:44px 50px 36px;overflow:hidden;color:#2c1b0a;text-shadow:0 1px 0 rgba(255,236,190,.45)}
+.w-plq .k{margin:0 0 14px;font:600 22px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#5a3a18}
+.w-plq h2{margin:0 0 18px;font:400 58px/1 var(--serif);letter-spacing:-.01em}
 .w-plq h2 em{font-style:italic}
-.w-plq dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:0 0 26px;padding:18px 0;border-top:2px solid rgba(60,38,14,.35);border-bottom:2px solid rgba(60,38,14,.35)}
-.w-plq dt{font:600 20px/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5a3a18}
-.w-plq dd{margin:0;font:500 24px/1.4 var(--sans)}
-.w-plq p{margin:0;font:400 27px/1.48 var(--body)}
-.w-plq .tip{position:absolute;left:54px;bottom:28px;font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6b4a24}
+.w-plq dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0 0 18px;padding:12px 0;border-top:2px solid rgba(60,38,14,.35);border-bottom:2px solid rgba(60,38,14,.35)}
+.w-plq dt{font:600 19px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#5a3a18}
+.w-plq dd{margin:0;font:500 23px/1.4 var(--sans)}
+.w-plq p{margin:0;font:400 30px/1.42 var(--body)}
 /* seating chart on the easel */
 .w-chart{width:900px;height:660px;padding:34px 30px 24px;background:#f1e5cd;color:var(--paper-ink);border-radius:8px;box-shadow:inset 0 0 0 10px rgba(255,255,255,.35),inset 0 0 0 12px rgba(42,32,23,.15)}
 .w-chart h3{margin:0;text-align:center;font:400 54px/1 var(--serif)}
@@ -553,7 +550,7 @@ const M = {
 /* ---------------- room ---------------- */
 const W2 = 7.3, BACK = 6.2, FRONT = -15.3, CEIL = 10.8;
 const room = new THREE.Group(); scene.add(room);
-const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); room.add(o); return o };
+const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(.03, Math.min(w, h, d) / 2.2)), m); o.position.set(x, y, z); room.add(o); return o };
 box(W2 * 2, .1, BACK - FRONT, M.carpet, 0, -.05, (BACK + FRONT) / 2);
 for (let r = 1; r < ROWS; r++) { const z0 = rowZ(r) - .6, z1 = r === ROWS - 1 ? BACK : rowZ(r) + .6; box(W2 * 2, rowY(r), z1 - z0, M.carpet, 0, rowY(r) / 2, (z0 + z1) / 2) }
 box(W2 * 2, .55, 2.6, M.riser, 0, .275, -13.9); // stage
@@ -976,7 +973,7 @@ const V = (a, b, c) => new THREE.Vector3(a, b, c);
 const rt = new THREE.WebGLRenderTarget(vw() * PR, vh() * PR, { type: THREE.HalfFloatType, samples: mq.matches ? 2 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(vw() / 2, vh() / 2), .42, .65, .97);
+const bloom = new UnrealBloomPass(new THREE.Vector2(vw() / 2, vh() / 2), .36, .5, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -1032,62 +1029,18 @@ function bulbRow(parent, w, hh, step, z) {
 }
 
 /* ---------------- 1. marquee letterboard on the stage, under the screen ---------------- */
-const MQ = new THREE.Group(); MQ.position.set(1.0, 1.27, -13.05); scene.add(MQ);
-mk(RB(7.34, 1.36, .2, .05), MX.black, MQ, 0, 0, -.08);
-mk(new THREE.PlaneGeometry(7.0, 1.06), MX.felt, MQ, 0, 0, .025);
-for (const [w, hh, x, y] of [[7.12, .035, 0, .55], [7.12, .035, 0, -.55], [.035, 1.13, -3.54, 0], [.035, 1.13, 3.54, 0]]) mk(BX(w, hh, .04), MX.brass, MQ, x, y, .03);
-for (let i = 0; i < 14; i++) mk(BX(6.96, .004, .004), new THREE.MeshStandardMaterial({ color: 0x1b1715, roughness: 1 }), MQ, 0, -.5 + i * .077, .028); // felt ribs
-bulbRow(MQ, 7.2, 1.22, .15, .05);
+const MQ = new THREE.Group(); MQ.position.set(0, 1.27, -13.05); scene.add(MQ);
+mk(RB(6.54, 1.36, .2, .05), MX.black, MQ, 0, 0, -.08);
+mk(new THREE.PlaneGeometry(6.2, 1.06), MX.felt, MQ, 0, 0, .025);
+for (const [w, hh, x, y] of [[6.32, .035, 0, .55], [6.32, .035, 0, -.55], [.035, 1.13, -3.14, 0], [.035, 1.13, 3.14, 0]]) mk(BX(w, hh, .04), MX.brass, MQ, x, y, .03);
+for (let i = 0; i < 14; i++) mk(BX(6.16, .004, .004), new THREE.MeshStandardMaterial({ color: 0x1b1715, roughness: 1 }), MQ, 0, -.5 + i * .077, .028); // felt ribs
+bulbRow(MQ, 6.4, 1.22, .15, .05);
 const mqAnchor = new THREE.Object3D(); mqAnchor.position.z = .04; MQ.add(mqAnchor);
 const mqEl = h('div', 'w-mq');
 const spell = (t) => [...t].map(ch => ch === ' ' ? '<span class="lt sp"> </span>' : `<span class="lt">${ch}</span>`).join('');
 mqEl.innerHTML = PROGRAM.map((p, i) => `<button type="button" data-i="${i}" aria-label="Screening ${p.n}: ${p.title}"><span class="lt n">${p.n}</span>${spell(p.short.toUpperCase())}</button>`).join('');
 mqEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i) });
-panel(mqEl, 1400, 7.0, mqAnchor);
-
-/* ---------------- 2. poster lightbox + brass plaque + framed stills ---------------- */
-const DSP = new THREE.Group(); DSP.position.set(-4.55, 0, -11.75); DSP.rotation.y = .2; scene.add(DSP);
-mk(BX(3.3, 1.95, .08), MX.wood, DSP, 0, 1.1, 0);
-for (const [w, hh, x, y] of [[3.36, .035, 0, 2.08], [3.36, .035, 0, .12], [.035, 1.99, -1.665, 1.1], [.035, 1.99, 1.665, 1.1]]) mk(BX(w, hh, .1), MX.brass, DSP, x, y, 0);
-for (const x of [-1.4, 1.4]) { mk(BX(.06, .12, .34), MX.brass, DSP, x, .06, 0) }
-mk(BX(1.64, 1.06, .06), MX.black, DSP, -.78, 1.47, .06);
-const posterMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.95, .93, .9) });
-const poster = mk(new THREE.PlaneGeometry(1.55, .97), posterMat, DSP, -.78, 1.47, .093);
-clickable(poster, () => { const P = PROGRAM[scrI]; P.pin = (stillIndex(P)[0] + 1) % P.stills.length; markStills() }, 'next still');
-mk(BX(1.44, 1.6, .025), MX.plate, DSP, .82, 1.07, .055);
-for (const [x, y] of [[-.64, .72], [.64, .72], [-.64, -.72], [.64, -.72]]) mk(new THREE.CylinderGeometry(.018, .018, .012, 12).rotateX(Math.PI / 2), MX.brass, DSP, .82 + x, 1.07 + y, .072);
-const plqAnchor = new THREE.Object3D(); plqAnchor.position.set(.82, 1.07, .07); DSP.add(plqAnchor);
-const plqEl = h('div', 'w-plq', '<div class="in"><p class="k"></p><h2></h2><dl></dl><p class="b"></p></div>');
-panel(plqEl, 700, 1.42, plqAnchor);
-const stillMeshes = [0, 1, 2].map(j => {
-  const g = new THREE.Group(); g.position.set(-1.34 + .56 * j, .6, .05); DSP.add(g);
-  const fr = mk(BX(.5, .33, .03), MX.brass, g, 0, 0, 0);
-  const ph = mk(new THREE.PlaneGeometry(.46, .29), new THREE.MeshBasicMaterial({ color: new THREE.Color(.85, .83, .8), transparent: true }), g, 0, 0, .017);
-  clickable(g, () => { const P = PROGRAM[scrI]; if (j < P.stills.length) { P.pin = j; markStills(); tick(1.3, .08) } }, 'still');
-  return { g, fr, ph };
-});
-// picture light over the plaque
-mk(RB(.9, .045, .06, .015), MX.brass, DSP, .82, 1.95, .24);
-rod(DSP, V(.82, 1.95, .21), V(.82, 2.03, .02), .012, MX.brass);
-mk(BX(.8, .01, .02), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.3), fog: false }), DSP, .82, 1.925, .24);
-const spot = new THREE.SpotLight(0xffd6a6, 22, 7, .62, .75, 1.6);
-spot.position.copy(DSP.localToWorld(V(.1, 2.75, 1.7))); spot.target.position.copy(DSP.localToWorld(V(.1, 1.15, 0))); scene.add(spot, spot.target);
-let posterFlip = null;
-function fillDisplay(P, instant) {
-  const k = plqEl.querySelector('.in');
-  const put = () => {
-    plqEl.querySelector('.k').textContent = `Screening ${P.n} · ${P.kind}`;
-    plqEl.querySelector('h2').innerHTML = P.head;
-    plqEl.querySelector('dl').innerHTML = P.meta.slice(0, 3).map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('');
-    plqEl.querySelector('.b').textContent = P.body[0];
-    stillMeshes.forEach((m, j) => { const s = P.stills[j]; m.g.visible = !!s && P.stills.length > 1; if (s) { m.ph.material.map = tex(s[0]); m.ph.material.needsUpdate = true } });
-    markStills();
-  };
-  if (instant || RMo) { put(); posterMat.map = tex(P.stills[0][0]); posterMat.needsUpdate = true; return }
-  plqEl.classList.add('swap'); setTimeout(() => { put(); plqEl.classList.remove('swap') }, 460);
-  posterFlip = { t0: clock, src: P.stills[0][0], done: false };
-}
-function markStills() { const P = PROGRAM[scrI], cur = stillIndex(P)[0]; stillMeshes.forEach((m, j) => m.fr.material = j === cur && P.pin != null ? MX.plate : MX.brass) }
+panel(mqEl, 1400, 6.2, mqAnchor);
 
 /* ---------------- 3. seating chart on a brass easel ---------------- */
 const EZ = new THREE.Group(); EZ.position.set(-5.15, 0, -8.75); EZ.rotation.y = -2.51; scene.add(EZ);
@@ -1210,6 +1163,144 @@ seats.forEach(s => { seatLights.setMatrixAt(s.i, tmpM.makeTranslation(...local(s
 scene.add(seatLights);
 const joinOrder = people.slice().sort(() => rng() - .5); let joinN = 0, joinShown = -1;
 
+/* ---------------- 2. one stand per screening (filled once, never swapped) ---------------- */
+function canvasTex(w, hh, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t }
+// brushed brass: horizontal streaks in the roughness map
+const brushed = canvasTex(256, 256, (x, w, hh) => { x.fillStyle = '#707070'; x.fillRect(0, 0, w, hh); for (let i = 0; i < 1600; i++) { const g = 70 + Math.random() * 110 | 0; x.fillStyle = `rgba(${g},${g},${g},.32)`; x.fillRect(Math.random() * w, Math.random() * hh, 20 + Math.random() * 140, 1) } }, false);
+for (const m of [MX.brass, MX.plate]) { m.roughnessMap = brushed; m.needsUpdate = true } MX.brass.roughness = .62; MX.plate.roughness = .95; MX.plate.envMapIntensity = .35;
+// wood grain for the stands
+const woodTex = canvasTex(512, 512, (x, w, hh) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#3b2014'); g.addColorStop(.5, '#2c170e'); g.addColorStop(1, '#3b2014'); x.fillStyle = g; x.fillRect(0, 0, w, hh);
+  for (let i = 0; i < 200; i++) { const y = Math.random() * hh; x.strokeStyle = `rgba(${18 + Math.random() * 30 | 0},${9 + Math.random() * 12 | 0},6,${.22 + Math.random() * .35})`; x.lineWidth = .6 + Math.random() * 2.2; x.beginPath(); x.moveTo(0, y); for (let X = 0; X <= w; X += 32) x.lineTo(X, y + Math.sin(X * .012 + i) * 6 + Math.sin(X * .05 + i * 3) * 1.5); x.stroke() } });
+MX.wood.map = woodTex; MX.wood.color.setRGB(.9, .9, .9); MX.wood.roughness = .5; MX.wood.needsUpdate = true;
+// soft contact shadow
+const blobTex = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128) });
+const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, depthWrite: false, opacity: .75 });
+const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+function blob(parent, x, y, z, sx, sz, o = .75) { const m = new THREE.Mesh(blobGeo, o === .75 ? blobMat : Object.assign(blobMat.clone(), { opacity: o })); m.position.set(x, y + .004, z); m.scale.set(sx, 1, sz); m.renderOrder = 1; parent.add(m); return m }
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .06, roughness: .05, clearcoat: .6, clearcoatRoughness: .08, envMap: envTex, envMapIntensity: .55, depthWrite: false });
+const floorAt = z => z < rowZ(0) + .6 ? 0 : rowY(Math.min(ROWS - 1, Math.floor((z - rowZ(0) + .6) / 1.2)));
+const cropTex = (src, aspect) => { const t = TL.load(IMG + src, tt => { const ia = tt.image.width / tt.image.height; if (ia > aspect) { tt.repeat.set(aspect / ia, 1); tt.offset.set((1 - aspect / ia) / 2, 0) } else { tt.repeat.set(1, ia / aspect); tt.offset.set(0, (1 - ia / aspect) / 2) } tt.needsUpdate = true }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+function lightbox(parent, x, y, z, w, hh, src, glow = .84) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  mk(RB(w + .12, hh + .12, .08, .025), MX.lacquer, g, 0, 0, 0);
+  for (const [bw, bh, bx, by] of [[w + .03, .015, 0, hh / 2 + .008], [w + .03, .015, 0, -hh / 2 - .008], [.015, hh + .03, -w / 2 - .008, 0], [.015, hh + .03, w / 2 + .008, 0]]) mk(RB(bw, bh, .02, .006), MX.brass, g, bx, by, .04);
+  const img = mk(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ map: cropTex(src, w / hh), color: new THREE.Color(glow, glow * .985, glow * .96) }), g, 0, 0, .041);
+  mk(new THREE.PlaneGeometry(w, hh), glassMat, g, 0, 0, .05);
+  return { g, img };
+}
+function picLight(parent, x, y, z, w) { mk(RB(w, .04, .06, .015), MX.brass, parent, x, y, z); mk(BX(w * .9, .008, .02), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.2, 1.3), fog: false }), parent, x, y - .022, z); rod(parent, V(x, y, z - .02), V(x, y + .06, z - .16), .01, MX.brass) }
+const stands = {};
+function plaque(id, parent, pos, rot, W, H) {
+  const P = PROGRAM.find(p => p.id === id), g = new THREE.Group(); g.position.copy(pos); g.rotation.copy(rot); parent.add(g);
+  mk(RB(W + .05, H + .05, .03, .012), MX.plate, g, 0, 0, -.017);
+  for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) mk(new THREE.CylinderGeometry(.012, .012, .008, 12).rotateX(Math.PI / 2), MX.brass, g, sx * (W / 2 - .04), sy * (H / 2 - .04), .002);
+  const a = new THREE.Object3D(); a.position.z = .003; g.add(a);
+  const el = h('div', 'w-plq', `<div class="in"><p class="k">Screening ${P.n} · ${P.kind}</p><h2>${P.head}</h2><dl>${P.meta.slice(0, 2).map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl><p class="b">${P.body[0]}</p></div>`);
+  el.style.height = Math.round(760 * H / W) + 'px'; el.setAttribute('aria-label', `${P.title} — ${P.body[0]}`);
+  panel(el, 760, W, a, () => PROGRAM[scrI].id === id && !book.visible);
+  fitQueue.push(el);
+  return { g, a, el };
+}
+const fitQueue = [];
+function fitPlaques() { for (let i = fitQueue.length - 1; i >= 0; i--) { const el = fitQueue[i]; if (!el.isConnected || el.offsetParent === null && el.style.display === 'none') continue; const b = el.querySelector('.b'); let fs = 30; while (el.scrollHeight > el.clientHeight + 2 && fs > 24) { fs -= 1; b.style.fontSize = fs + 'px' } fitQueue.splice(i, 1) } }
+function spotFor(g, from, to, angle = .6, I = 24) { const s = new THREE.SpotLight(0xffd6a6, I, 8, angle, .75, 1.6); s.userData.I = I; s.position.copy(g.localToWorld(from.clone())); s.target.position.copy(g.localToWorld(to.clone())); scene.add(s, s.target); return s }
+function stillClick(id, obj, j) { clickable(obj, () => { const P = PROGRAM.find(p => p.id === id); P.pin = j; markStills(id); tick(1.3, .08); if (PROGRAM[scrI].id !== id) go(id) }, 'still') }
+function station(g, pos, look, fovH) { return { pos: g.localToWorld(pos.clone()), look: g.localToWorld(look.clone()), fovH } }
+function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRAM.find(p => p.id === id), cur = stillIndex(P)[0]; s.frames.forEach((f, j) => { if (f) f.material = (j === cur && P.pin != null) ? MX.plate : MX.brass }) }
+
+// Director — front left: a portrait-led lightbox, two stills on a side wing, the plaque on a brass lectern
+{
+  const g = new THREE.Group(); g.position.set(-4.75, 0, -11.7); g.rotation.y = .28; scene.add(g); g.updateMatrixWorld(true);
+  blob(g, -.45, 0, .05, 2.9, 1.1);
+  for (const x of [-1.02, .12]) mk(RB(.07, .78, .07, .02), MX.brass, g, x, .39, 0);
+  const pb = lightbox(g, -.45, 1.43, 0, 1.3, 1.46, 'hero-photo.jpg');
+  mk(RB(.58, 1.22, .05, .02), MX.wood, g, -1.52, 1.36, -.02); mk(RB(.05, .76, .05, .015), MX.brass, g, -1.52, .38, -.02);
+  const fr = [], P = PROGRAM.find(p => p.id === 'director');
+  P.stills.forEach((s, j) => { const sg = new THREE.Group(); sg.position.set(-1.52, 1.66 - j * .6, .02); g.add(sg); const f = mk(RB(.47, .33, .03, .01), MX.brass, sg); mk(new THREE.PlaneGeometry(.43, .29), new THREE.MeshBasicMaterial({ map: cropTex(s[0], .43 / .29), color: new THREE.Color(.88, .86, .83) }), sg, 0, 0, .016); stillClick('director', sg, j); fr.push(f) });
+  stillClick('director', pb.g, 0);
+  mk(new THREE.CylinderGeometry(.22, .24, .03, 32), MX.brass, g, .95, .015, .35); rod(g, V(.95, .03, .35), V(.95, .96, .35), .032, MX.brass);
+  const pl = plaque('director', g, V(.95, 1.16, .43), new THREE.Euler(-.62, 0, 0), 1.15, 1.02);
+  picLight(g, -.45, 2.24, .14, .8);
+  stands.director = { g, plq: pl, frames: fr, spot: spotFor(g, V(.3, 3.3, 2.1), V(.1, 1.2, .1), .66, 15), station: station(g, V(.3, 1.8, 2.95), V(.1, 1.28, .1), 62) };
+}
+// Pixel — front right: lacquer plinth with a brass band, a glass vitrine with Pixel inside, the sheet in a slim lightbox behind, a lectern plate on the plinth
+{
+  const g = new THREE.Group(); g.position.set(4.8, 0, -11.65); g.rotation.y = -.3; scene.add(g); g.updateMatrixWorld(true);
+  blob(g, 0, 0, -.2, 1.9, 1.7);
+  mk(RB(.98, .06, .98, .02), MX.brass, g, 0, .03, 0); mk(RB(.92, .92, .92, .03), MX.lacquer, g, 0, .52, 0); mk(RB(.96, .05, .96, .02), MX.brass, g, 0, .95, 0);
+  mk(RB(.88, .025, .88, .01), MX.brass, g, 0, .985, 0); mk(RB(.88, .03, .88, .01), MX.brass, g, 0, 1.815, 0);
+  for (const [px, pz] of [[-.43, -.43], [.43, -.43], [-.43, .43], [.43, .43]]) mk(RB(.016, .81, .016, .006), MX.brass, g, px, 1.4, pz);
+  for (const [w, hh, x, y, z, ry] of [[.84, .8, 0, 1.4, .43, 0], [.84, .8, 0, 1.4, -.43, 0], [.84, .8, .43, 1.4, 0, Math.PI / 2], [.84, .8, -.43, 1.4, 0, Math.PI / 2]]) { const m = mk(new THREE.PlaneGeometry(w, hh), glassMat, g, x, y, z); m.rotation.y = ry }
+  const pixTex = tex('../3d/pixel.webp');
+  const pix = mk(new THREE.PlaneGeometry(.7, .49), new THREE.MeshBasicMaterial({ map: pixTex, transparent: true, alphaTest: .35, color: new THREE.Color(.92, .92, .9) }), g, 0, 1.25, .02);
+  blob(g, 0, 1.0, .04, .55, .28, .6);
+  for (const x of [-.6, .6]) mk(RB(.05, 1.36, .05, .015), MX.brass, g, x, .68, -.78);
+  const lb = lightbox(g, 0, 1.76, -.78, 1.22, .76, 'pixel-chameleon.jpg');
+  const pl = plaque('pixel', g, V(0, .6, .52), new THREE.Euler(-.42, 0, 0), .84, .78);
+  stillClick('pixel', lb.g, 0); stillClick('pixel', pix, 1);
+  stands.pixel = { g, plq: pl, frames: [], spot: spotFor(g, V(-.5, 3.3, 1.8), V(0, 1.1, 0), .6), station: station(g, V(-.45, 1.42, 3.0), V(0, .98, 0), 58) };
+}
+// Playset Arcade — right aisle: a drafting table, blueprint under a brass task lamp, the agents pinned on a cork board, a brass card on the table
+{
+  const g = new THREE.Group(); g.position.set(6.25, rowY(1), -6.7); g.rotation.y = -Math.PI / 2; scene.add(g); g.updateMatrixWorld(true);
+  blob(g, 0, 0, 0, 1.9, 1.2);
+  for (const [lx, lz] of [[-.72, -.4], [.72, -.4], [-.72, .4], [.72, .4]]) { const wz = g.localToWorld(V(lx, 0, lz)).z, by = floorAt(wz) - rowY(1); mk(RB(.05, .84 - by, .05, .015), MX.wood, g, lx, by + (.84 - by) / 2, lz) }
+  mk(RB(1.5, .05, .86, .015), MX.wood, g, 0, .84, 0);
+  const T = new THREE.Group(); T.position.set(0, .93, 0); T.rotation.x = .6; g.add(T);
+  mk(RB(1.62, .035, .98, .012), MX.wood, T, 0, 0, 0); mk(RB(1.62, .03, .03, .01), MX.brass, T, 0, .03, .49);
+  const bpMat = new THREE.MeshStandardMaterial({ map: cropTex('playset-blueprint.jpg', 1.61), roughness: .85 });
+  const bp = mk(new THREE.PlaneGeometry(.98, .61).rotateX(-Math.PI / 2), bpMat, T, -.27, .019, -.02);
+  const pl = plaque('arcade', T, V(.53, .023, .0), new THREE.Euler(-Math.PI / 2, 0, 0), .5, .46);
+  // brass task lamp clamped to the back edge
+  const lb = V(.68, 1.22, -.4); mk(new THREE.CylinderGeometry(.06, .07, .03, 24), MX.brass, g, lb.x, lb.y, lb.z);
+  const j1 = V(.62, 1.72, -.22), j2 = V(.36, 1.86, .06); rod(g, lb, j1, .011, MX.brass); rod(g, j1, j2, .011, MX.brass);
+  const shade = mk(new THREE.ConeGeometry(.085, .13, 24, 1, true), MX.brass, g, j2.x, j2.y - .03, j2.z); shade.material = MX.brass; shade.rotation.z = .5;
+  mk(new THREE.CircleGeometry(.07, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3, 1.8), fog: false }), g, j2.x - .02, j2.y - .09, j2.z);
+  const lampSpot = spotFor(g, V(j2.x, j2.y - .08, j2.z), V(-.1, 1.0, -.02), .75, 5);
+  // cork board on the side wall with the agents still pinned to it
+  const cb = new THREE.Group(); cb.position.set(0, 1.8, -.93); g.add(cb);
+  mk(RB(1.08, .72, .03, .012), new THREE.MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 }), cb); mk(RB(1.14, .78, .02, .01), MX.wood, cb, 0, 0, -.012);
+  mk(new THREE.PlaneGeometry(.9, .56), new THREE.MeshStandardMaterial({ map: cropTex('playset-agents.jpg', .9 / .56), roughness: .8 }), cb, 0, 0, .018).rotation.z = -.025;
+  for (const [px, py] of [[-.43, .26], [.43, .26], [-.43, -.26], [.43, -.26]]) mk(new THREE.SphereGeometry(.014, 10, 8), MX.brass, cb, px, py, .03);
+  stillClick('arcade', bp, 0); stillClick('arcade', cb, 1);
+  stands.arcade = { g, plq: pl, frames: [], spot: lampSpot, station: station(g, V(.28, 1.95, 1.5), V(.05, 1.25, -.22), 60) };
+}
+// Systems — left wall: a triptych of tall backlit panels with picture lights, one shared wall plate
+{
+  const g = new THREE.Group(); g.position.set(-7.13, 0, -6.6); g.rotation.y = Math.PI / 2; scene.add(g); g.updateMatrixWorld(true);
+  const P = PROGRAM.find(p => p.id === 'systems');
+  [.51, -.35, -1.21].forEach((x, j) => { const lb = lightbox(g, x, 2.72, .05, .74, 1.2, P.stills[j][0]); picLight(g, x, 3.42, .22, .56); stillClick('systems', lb.g, j) });
+  const pl = plaque('systems', g, V(1.65, 2.12, .03), new THREE.Euler(0, 0, 0), 1.05, .95);
+  stands.systems = { g, plq: pl, frames: [], spot: spotFor(g, V(.3, 4.2, 1.9), V(.3, 2.45, 0), .85, 26), station: station(g, V(.32, 2.45, 3.3), V(.34, 2.36, 0), 62) };
+}
+// stand-focused shots for portrait screens (phones): close on the plaque
+const QQ = new THREE.Quaternion();
+function plaqueShot(a, dist = 1.75) { const p = a.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(a.getWorldQuaternion(QQ)); return { pos: p.clone().addScaledVector(n, dist).add(new THREE.Vector3(0, .1, 0)), look: p, fovH: 66 } }
+
+/* ---------------- premium details: carpet, contact shadows, row letters, exit signs, warm bounce ---------------- */
+const carpetTex = canvasTex(256, 256, (x, w, hh) => { x.fillStyle = '#2c1311'; x.fillRect(0, 0, w, hh);
+  for (let k = 0; k < 5000; k++) { x.fillStyle = `rgba(${Math.random() < .5 ? '10,3,2' : '70,30,20'},${Math.random() * .25})`; x.fillRect(Math.random() * w, Math.random() * hh, 1, 1) }
+  x.lineWidth = 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const cx = 64 + i * 128, cy = 64 + j * 128; x.strokeStyle = 'rgba(150,80,40,.2)'; x.beginPath(); x.moveTo(cx, cy - 46); x.lineTo(cx + 46, cy); x.lineTo(cx, cy + 46); x.lineTo(cx - 46, cy); x.closePath(); x.stroke(); x.fillStyle = 'rgba(170,95,45,.16)'; x.beginPath(); x.arc(cx, cy, 9, 0, 7); x.fill() } });
+room.traverse(o => { if (o.isMesh && o.material === M.carpet) { const p = o.geometry.parameters || {}, t = carpetTex.clone(); t.needsUpdate = true; t.repeat.set((p.width || 1) / 1.2, (p.depth || 1) / 1.2); o.material = M.carpet.clone(); o.material.map = t; o.material.color.setRGB(1, 1, 1) } });
+// a soft shadow under every seat, the easel and the booth
+const seatBlobs = new THREE.InstancedMesh(blobGeo, Object.assign(blobMat.clone(), { opacity: .55 }), seats.length);
+seats.forEach(s => { tmpQ.setFromAxisAngle(Y, s.yaw); seatBlobs.setMatrixAt(s.i, tmpM.compose(tmpV.set(s.x, s.y + .006, s.z + .05), tmpQ, tmpS.set(.78, 1, .72))) }); tmpS.set(1, 1, 1); seatBlobs.renderOrder = 1; scene.add(seatBlobs);
+blob(EZ, 0, 0, -.15, 1.3, 1.1, .6); blob(BO, 0, 0, 5.3, 3.2, 1.8, .6);
+// brass row letters on the aisle-end seats
+const letterTex = L => canvasTex(64, 64, (x) => { const g = x.createLinearGradient(0, 0, 64, 64); g.addColorStop(0, '#e2bd7c'); g.addColorStop(1, '#a87d43'); x.fillStyle = g; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill(); x.fillStyle = '#2a1a0a'; x.font = '600 38px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L, 32, 34) });
+for (let r = 0; r < ROWS; r++) { const m = new THREE.MeshStandardMaterial({ map: letterTex(LET[r]), roughness: .4, metalness: .6, envMap: envTex, envMapIntensity: .5 });
+  for (const [k, side] of [[0, -1], [7, 1], [8, -1], [15, 1]]) { const s = seats.find(q => q.r === r && q.k === k), d = mk(new THREE.CircleGeometry(.045, 24), m, scene); d.position.copy(local(s, side * .33, .52, .12)); d.rotation.y = s.yaw + side * Math.PI / 2 } }
+// generic exit signs over the side doors
+const exitTex = canvasTex(256, 96, (x) => { x.fillStyle = '#0f6b3a'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#eafff2'; x.font = '700 52px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('EXIT', 128, 50) });
+for (const [x, y, z, ry, fy] of [[7.24, 2.42, -9.4, -Math.PI / 2, 0], [-7.24, rowY(9) + 2.42, 4.9, Math.PI / 2, rowY(9)]]) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+  mk(RB(.5, .2, .06, .015), MX.black, g, 0, 0, 0); mk(new THREE.PlaneGeometry(.44, .16), new THREE.MeshBasicMaterial({ map: exitTex, color: new THREE.Color(1.8, 1.8, 1.8), fog: false }), g, 0, 0, .032);
+  const door = new THREE.Group(); door.position.set(x - Math.sign(x) * .03, fy, z); door.rotation.y = ry; scene.add(door);
+  mk(RB(1.1, 2.2, .06, .02), new THREE.MeshStandardMaterial({ color: 0x170c0a, roughness: .7 }), door, 0, 1.1, 0); mk(RB(.8, .04, .05, .015), MX.brass, door, 0, 1.05, .05);
+}
+// the screen's light bouncing warmly onto the front rows
+const bounce = new THREE.PointLight(0xffc49a, 7, 12, 2); bounce.position.set(0, 1.3, -10.2); scene.add(bounce);
+
 /* ---------------- 9. the 3D printed program (pages flip in your hands) ---------------- */
 const book = new THREE.Group(); book.visible = false; scene.add(book);
 const bookIn = new THREE.Group(); book.add(bookIn);
@@ -1230,7 +1321,7 @@ for (let i = 0; i < PAGES.length / 2; i++) {
   const ba = new THREE.Object3D(); ba.position.set(PW / 2, 0, -.0004); ba.rotation.y = Math.PI; pivot.add(ba);
   const mkPage = (p, n, anchor, side) => { const c = pageHtml(p, n), el = h('div', 'w-pg ' + c.cls, c.html); el.dataset.leaf = i; el.dataset.side = side;
     // only pages that face you are drawn (CSS back-face culling isn't reliable inside a CSS3D scene)
-    panel(el, 520, PW, anchor, () => { if (!book.visible) return false; const L = leaves[i], f = L.a > -Math.PI / 2; if (side === 'f' ? !f : f) return false; const moving = Math.abs(L.a - (i < bookCur ? -Math.PI : 0)) > .02; el.style.zIndex = moving ? 30 : 10; return moving || (side === 'f' ? i === bookCur : i === bookCur - 1) }); return el };
+    panel(el, 520, PW, anchor, () => { if (!book.visible) return false; const L = leaves[i], f = L.a > -Math.PI / 2; if (side === 'f' ? !f : f) return false; const moving = Math.abs(L.a - (i < bookCur ? -Math.PI : 0)) > .02; if (moving && Math.abs(L.a + Math.PI / 2) < .32) return false; el.style.zIndex = moving ? 30 : 10; return moving || (side === 'f' ? i === bookCur : i === bookCur - 1) }); return el };
   mkPage(PAGES[i * 2], i * 2 + 1, fa, 'f'); mkPage(PAGES[i * 2 + 1], i * 2 + 2, ba, 'b');
   leaves.push({ pivot, a: 0 });
 }
@@ -1250,15 +1341,14 @@ function closeProgram() { book.visible = false; document.body.classList.remove('
 /* ---------------- camera stations: every screening has its own place ---------------- */
 const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fovH: 70 };
 const ST = {
-  director: { pos: V(-2.6, 2.3, -7.3), look: V(-4.4, 1.5, -12.4), fovH: 62 },
   playset: { pos: V(-6.5, 2.25, -10.55), look: V(1.0, 2.15, 2.6), fovH: 74 },
-  pixel: { pos: V(-.4, 2.45, -7.6), look: V(-4.3, 1.4, -12.0), fovH: 62 },
-  arcade: { pos: V(-2.4, 3.6, -6.6), look: V(-4.3, 1.15, -12.2), fovH: 62 },
-  systems: { pos: V(.6, 1.95, -9.3), look: V(-4.4, 1.45, -12.2), fovH: 62 },
-  boxoffice: { pos: V(-3.3, y9 + 2.05, 1.95), look: V(-4.4, y9 + 1.8, 5.3), fovH: 68 },
+  boxoffice: { pos: V(-3.8, y9 + 1.8, 3.3), look: V(-4.6, y9 + 1.45, 5.12), fovH: 64 },
 };
 const portrait = () => vw() / vh() < .9;
 function stationShot(id) {
+  const st = stands[id];
+  if (st) { if (portrait() && full3d) return plaqueShot(st.plq.a, 1.75); const s0 = { pos: st.station.pos.clone(), look: st.station.look.clone(), fovH: st.station.fovH }; if (portrait()) { s0.pos.addScaledVector(s0.pos.clone().sub(s0.look).normalize(), 1.4); s0.fovH = 66 } return s0 }
+  if (id === 'boxoffice' && portrait()) return plaqueShot(cardAnchor, 1.5);
   const s = ST[id], pos = s.pos.clone(), look = s.look.clone();
   if (portrait()) { const back = pos.clone().sub(look).setY(0).normalize(); pos.addScaledVector(back, id === 'boxoffice' ? .9 : 1.6); pos.y += .25 }
   return { pos, look, fovH: portrait() ? 66 : s.fovH };
@@ -1416,7 +1506,7 @@ function go(x, opts = {}) {
     b.classList.toggle('on', j === i);
     if (!opts.instant && !RMo && (j === i || j === from)) b.querySelectorAll('.lt').forEach((l, q) => { l.classList.remove('flip'); void l.offsetWidth; l.style.animationDelay = (q * .035) + 's'; l.classList.add('flip') });
   });
-  fillDisplay(P, opts.instant);
+  markStills(P.id);
   if (!opts.instant) { trans = { t0: clock, from, to: i }; tick(.7, .1) }
   if (P.id !== 'playset') { rig.visible = false; tkA = null; lap.visible = false; lapLight.intensity = 0; setHover(null) }
   if (book.visible) closeProgram();
@@ -1538,10 +1628,13 @@ if ('IntersectionObserver' in window) {
 /* ---------------- loop ---------------- */
 const tmpP = new THREE.Vector3(), lidCol = new THREE.Color(), fwd = new THREE.Vector3(), upv = new THREE.Vector3();
 let last = performance.now(), ctrTimer = 0, frameN = 0;
+// adaptive quality: if frames run long for ~2 s, step down pixel ratio, then bloom, then the off-station spotlights
+let tier = 0, ftAvg = 16, slowFor = 0; const bootT = performance.now(); const lockQ = /[?&]quality=high/.test(location.search);
+function setTier(t) { tier = clamp(t, 0, 3); const pr = tier >= 1 ? Math.max(1, PR * .7) : PR; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); bloom.enabled = tier < 2; resize() }
 addEventListener('preshow:done', () => { if (state.mode === 'intro') state.mode = 'wide' });
 if (window.__introDone) state.mode = 'wide';
 function frame(now) {
-  const raw = Math.min(.5, (now - last) / 1000), dt = Math.min(.05, raw); last = now; clock += raw; frameN++;
+  const realMs = now - last, raw = Math.min(.5, realMs / 1000), dt = Math.min(.05, raw); last = now; clock += raw; frameN++;
   if (playing) { screenTime += raw; tcAcc += raw * 24; while (tcAcc >= 1) { tcAcc--; frames24++ } }
   if (frameN % 2 === 0) pjC.textContent = tcText(frames24);
   const DIP = dip(), H = (window.__house ?? 0), PJ = (window.__projector ?? 1) * (1 - .8 * DIP);
@@ -1571,14 +1664,16 @@ function frame(now) {
   const pulse = (1 + ck * (.5 + .5 * Math.sin(clock * 9)) + lk * .5) * (1 - .55 * DIP);
   sconceLights.forEach(L => L.intensity = (4.5 + H * 6) * pulse);
   shadeMat.color.setRGB(2.1 * pulse, 1.25 * pulse, .66 * pulse); washMat.color.setRGB(.5 * pulse * (1 + H * .6), .36 * pulse * (1 + H * .6), .26 * pulse * (1 + H * .6));
-  spot.intensity = 22 * (1 - .4 * DIP);
+  for (const id in stands) { const sp = stands[id].spot, cur = PROGRAM[scrI].id === id; sp.intensity = sp.userData.I * (cur ? 1 : tier >= 3 ? 0 : .12) * (1 - .4 * DIP) }
+  if (fitQueue.length) fitPlaques();
+  ftAvg = lerp(ftAvg, Math.min(realMs, 1000), .12);
+  if (!lockQ && state.mode !== 'intro' && now - bootT > 5000 && tier < 3) { slowFor = ftAvg > 22 ? slowFor + realMs / 1000 : Math.max(0, slowFor - realMs / 1000); if (slowFor > 2) { setTier(tier + 1); slowFor = 0; ftAvg = 16 } }
   beamUniforms.uTime.value = clock; beamUniforms.uI.value = (.11 + ck * .05) * PJ; dustUniforms.uTime.value = clock; dustUniforms.uA.value = PJ;
 
   // bulbs chase, reels spin, poster flips, bell rings
   const ph = RMo ? 0 : Math.floor(clock * 7);
   bulbSets.forEach(m => { for (let i = 0; i < m.count; i++) { const on = RMo || (i + ph) % 3 !== 0, k2 = (on ? 1 : .35) * (1 + ck * .6); lidCol.setRGB(2.1 * k2, 1.45 * k2, .8 * k2); m.setColorAt(i, lidCol) } m.instanceColor.needsUpdate = true });
   if (playing && !RMo) reels.forEach((r, i) => r.rotation.z -= raw * (i ? 1.6 : 1.25));
-  if (posterFlip) { const k = (clock - posterFlip.t0) / .7; if (k >= .5 && !posterFlip.done) { posterFlip.done = true; posterMat.map = tex(posterFlip.src); posterMat.needsUpdate = true } poster.scale.x = Math.max(.02, Math.abs(Math.cos(Math.min(1, k) * Math.PI))); if (k >= 1) { poster.scale.x = 1; posterFlip = null } }
   const bk2 = clock - bellT; dome.rotation.z = bk2 < .6 ? Math.sin(bk2 * 40) * .08 * (1 - bk2 / .6) : 0;
   props.forEach((p, i) => { p.position.y += Math.sin(clock * 2.2 + i) * .0004 });
 
@@ -1619,9 +1714,9 @@ function frame(now) {
   // the 3D program, held in front of you
   if (book.visible) {
     camera.getWorldDirection(fwd); upv.set(0, 1, 0).applyQuaternion(camera.quaternion);
-    book.position.copy(camera.position).addScaledVector(fwd, portrait() ? .95 : .6).addScaledVector(upv, -.015); book.quaternion.copy(camera.quaternion);
+    const hfB = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect); book.position.copy(camera.position).addScaledVector(fwd, Math.max(.6, PW * 1.12 / Math.tan(hfB / 2))).addScaledVector(upv, -.015); book.quaternion.copy(camera.quaternion);
     const ts = bookCur === 0 ? -PW / 2 : bookCur === leaves.length ? PW / 2 : 0; bookShift = lerp(bookShift, ts, RMo ? 1 : 1 - Math.pow(.001, raw)); bookIn.position.x = bookShift;
-    leaves.forEach((l, i) => { const tgt = i < bookCur ? -Math.PI : 0; l.a = RMo ? tgt : lerp(l.a, tgt, 1 - Math.pow(.0008, raw)); if (Math.abs(l.a - tgt) < .01) l.a = tgt; l.pivot.rotation.y = l.a; const fl = -l.a / Math.PI; l.pivot.position.z = lerp(-(i) * .0012, -(leaves.length - 1 - i) * .0012, fl) + Math.sin(fl * Math.PI) * .03 });
+    leaves.forEach((l, i) => { const tgt = i < bookCur ? -Math.PI : 0; l.a = RMo ? tgt : lerp(l.a, tgt, 1 - Math.pow(.0008, raw)); if (Math.abs(l.a - tgt) < .01) l.a = tgt; l.pivot.rotation.y = l.a; const fl = -l.a / Math.PI; l.pivot.position.z = lerp(-(i) * .0012, -(leaves.length - 1 - i) * .0012, fl) });
   }
 
   // beams in flight
@@ -1688,8 +1783,8 @@ window.__cinema = {
   go(x) { window.__finishIntro && window.__finishIntro(); return go(x) }, program: PROGRAM.map(p => p.id),
   booklet(open = true, id) { open ? openBooklet(id) : closeBooklet() },
   program3d(open = true, page = 0) { open ? openProgram(page) : closeProgram() }, flip(n) { flipTo(n) },
-  full3d(on = true) { setFull3d(on) },
-  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: joinShown, frames: frameN, full3d, book: book.visible, page: bookCur, celebrating: completeT > 0 && clock - completeT < 6.5 } },
+  full3d(on = true) { setFull3d(on) }, quality(t) { setTier(t) },
+  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: joinShown, frames: frameN, tier, frameMs: Math.round(ftAvg), full3d, book: book.visible, page: bookCur, celebrating: completeT > 0 && clock - completeT < 6.5 } },
 };
 </script>
 
