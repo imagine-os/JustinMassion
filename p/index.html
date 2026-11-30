@@ -37,7 +37,7 @@ a{color:inherit}
 #c3 *{pointer-events:none}
 #c3 .w,#c3 .w *{pointer-events:auto}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(5,3,2,.55) 100%)}
-.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.042;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.028;animation:grain .9s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .cur-pointer #gl{cursor:pointer}.cur-no #gl{cursor:not-allowed}
 .fallback{position:absolute;inset:0;background:#0b0706 url(../assets/img/playset-cinema-hall.webp) center/cover no-repeat;opacity:.6}
@@ -95,8 +95,8 @@ body:not(.s-playset) .live{opacity:0;pointer-events:none}
 .w-mq .lt.flip{animation:flip .5s cubic-bezier(.3,.7,.3,1) both}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 /* brass plaque (engraved) */
-.w-plq{width:760px;padding:44px 50px 36px;overflow:hidden;color:#2c1b0a;text-shadow:0 1px 0 rgba(255,236,190,.45)}
-.w-plq .k{margin:0 0 14px;font:600 22px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#5a3a18}
+.w-plq{width:760px;padding:44px 50px 44px;overflow:hidden;box-sizing:border-box;color:#2c1b0a;text-shadow:0 1px 0 rgba(255,236,190,.45)}
+.w-plq .k{margin:0 0 14px;font:700 22px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#2a1606}
 .w-plq h2{margin:0 0 18px;font:400 58px/1 var(--serif);letter-spacing:-.01em}
 .w-plq h2 em{font-style:italic}
 .w-plq dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0 0 18px;padding:12px 0;border-top:2px solid rgba(60,38,14,.35);border-bottom:2px solid rgba(60,38,14,.35)}
@@ -503,7 +503,7 @@ for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
   seats.push({ i: seats.length, r, k, x, y, z, yaw: Math.atan2(x, z + 21), taken: false, bot: null });
 }
 // ~40% of seats are occupied; keep a few great seats open (F7 is the demo seat)
-const keepOpen = new Set(['5-6', '5-7', '4-8', '6-9', '3-5', '7-6']);
+const keepOpen = new Set(['5-6', '5-7', '4-8', '6-9', '3-5', '7-6', ...[0, 1, 2, 3].flatMap(r => [12, 13, 14, 15].map(k => r + '-' + k))]); // keepOpen_arcade: clear sightline to the drafting table
 const NAMES = ['Maya', 'Theo', 'Ana', 'Kofi', 'Lena', 'Ravi', 'Sol', 'Ines', 'Jun', 'Omar', 'Bea', 'Nico', 'Zara', 'Ivo', 'Mei', 'Luca', 'Ada', 'Femi', 'Noor', 'Eli', 'Tess', 'Kai', 'Rosa', 'Dev', 'Uma', 'Leo', 'Ari', 'Gus', 'Yuki', 'Sami', 'Pia', 'Jonah'];
 let nameI = 0;
 for (const s of seats) {
@@ -963,6 +963,11 @@ function postScreen(c) {
    WebGL = the bodies (brass, wood, bulbs, glass); CSS3D = the readable text on them.
    ================================================================ */
 const RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// lighting budget: sconce/spill/house point lights are replaced by emissive washes, the hemisphere and one bounce light
+sconceLights.forEach(L => scene.remove(L)); scene.remove(spill, house, screenLight);
+// the screen's spill: one wide soft spotlight instead of an area light (much cheaper per pixel)
+const screenSpot = new THREE.SpotLight(0xfff1e2, 0, 34, 1.1, 1, 1.15); screenSpot.position.set(0, SCREEN.y, SCREEN.z + .4); screenSpot.target.position.set(0, .6, -1); scene.add(screenSpot, screenSpot.target);
+const dustPts = scene.children.find(o => o.isPoints && o.material.uniforms && o.material.uniforms.uA) || { visible: true };
 const stage = $('stage');
 let full3d = !mq.matches;
 document.body.classList.toggle('page', !full3d);
@@ -970,7 +975,7 @@ const vw = () => stage.clientWidth || innerWidth, vh = () => stage.clientHeight 
 const V = (a, b, c) => new THREE.Vector3(a, b, c);
 
 /* ---------------- post ---------------- */
-const rt = new THREE.WebGLRenderTarget(vw() * PR, vh() * PR, { type: THREE.HalfFloatType, samples: mq.matches ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(vw() * PR, vh() * PR, { type: THREE.HalfFloatType, samples: 2 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(vw() / 2, vh() / 2), .36, .5, 1.0);
@@ -1083,29 +1088,29 @@ const pjT = projEl.querySelector('#pjT'), pjR = projEl.querySelector('#pjR'), pj
 const y9 = rowY(9);
 const BO = new THREE.Group(); BO.position.set(-4.4, y9, 0); scene.add(BO);
 mk(RB(2.3, 1.0, .55, .03), MX.lacquer, BO, 0, .5, 5.22);
-mk(BX(2.44, .05, .66), MX.wood, BO, 0, 1.025, 5.2);
-mk(BX(2.44, .03, .03), MX.brass, BO, 0, 1.0, 4.87);
-for (const x of [-1.18, 1.18]) { mk(BX(.15, 2.62, .52), MX.lacquer, BO, x, 1.31, 5.25); mk(BX(.08, 2.62, 1.2), MX.wood, BO, x * 1.02, 1.31, 5.6) }
-mk(new THREE.PlaneGeometry(2.25, 1.62), new THREE.MeshStandardMaterial({ color: 0xd9b88a, roughness: .9 }), BO, 0, 1.85, 6.09);
-mk(new THREE.PlaneGeometry(2.21, 1.42), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .09, roughness: .05, metalness: .3, envMap: envTex, envMapIntensity: 1 }), BO, 0, 1.77, 5.2);
-mk(BX(2.21, .03, .03), MX.brass, BO, 0, 2.49, 5.2); mk(BX(2.21, .03, .03), MX.brass, BO, 0, 1.06, 5.2);
-
-mk(RB(2.72, .58, .32, .04), MX.lacquer, BO, 0, 2.9, 5.08);
-bulbRow(BO, 2.56, .46, .14, 4.925 - 0).position.set(0, 2.9, 0);
-mk(BX(2.86, .07, 1.44), MX.wood, BO, 0, 3.22, 5.5);
-const boLight = new THREE.PointLight(0xffc27a, 5, 4.5, 2); boLight.position.set(-4.4, y9 + 2.25, 5.65); scene.add(boLight);
-const signAnchor = new THREE.Object3D(); signAnchor.position.set(0, 2.9, 4.915); signAnchor.rotation.y = Math.PI; BO.add(signAnchor);
+mk(RB(2.44, .05, .66, .012), MX.wood, BO, 0, 1.025, 5.2);
+mk(RB(2.44, .03, .03, .01), MX.brass, BO, 0, 1.0, 4.87);
+for (const x of [-1.18, 1.18]) { mk(RB(.15, 2.95, .52, .03), MX.lacquer, BO, x, 1.475, 5.25); mk(RB(.08, 2.95, 1.2, .02), MX.wood, BO, x * 1.02, 1.475, 5.6) }
+mk(new THREE.PlaneGeometry(2.25, 1.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(.62, .46, .3) }), BO, 0, 1.72, 6.09);
+mk(new THREE.PlaneGeometry(2.21, 1.05), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .07, roughness: .05, metalness: .3, envMap: envTex, envMapIntensity: .8, depthWrite: false }), BO, 0, 1.625, 5.36);
+mk(RB(2.21, .03, .03, .01), MX.brass, BO, 0, 2.165, 5.36); mk(RB(2.21, .03, .03, .01), MX.brass, BO, 0, 1.075, 5.36);
+mk(RB(2.72, .58, .32, .04), MX.lacquer, BO, 0, 2.5, 5.08);
+bulbRow(BO, 2.56, .46, .14, 4.925 - 0).position.set(0, 2.5, 0);
+mk(RB(2.86, .07, 1.44, .02), MX.wood, BO, 0, 2.85, 5.5);
+mk(new THREE.PlaneGeometry(2.2, .25), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 1.0), fog: false }), BO, 0, 2.2, 6.07);
+const signAnchor = new THREE.Object3D(); signAnchor.position.set(0, 2.5, 4.915); signAnchor.rotation.y = Math.PI; BO.add(signAnchor);
 panel(h('div', 'w-sign', 'Box Office'), 1000, 2.0, signAnchor);
-const card = new THREE.Group(); card.position.set(-.3, 1.36, 5.08); card.rotation.set(.55, Math.PI, 0); BO.add(card);
-mk(new THREE.PlaneGeometry(.88, .69), MX.cream, card, 0, 0, 0); mk(BX(.92, .73, .015), MX.brass, card, 0, 0, .009);
-rod(BO, V(-.62, 1.05, 5.2), V(-.62, 1.3, 5.3), .012, MX.brass); rod(BO, V(.02, 1.05, 5.2), V(.02, 1.3, 5.3), .012, MX.brass);
+const CARD_W = 1.3;
+const card = new THREE.Group(); card.position.set(-.3, 1.483, 5.084); card.rotation.set(.35, Math.PI, 0); BO.add(card);
+const cardPlane = mk(new THREE.PlaneGeometry(CARD_W, .9), MX.cream, card, 0, 0, 0); const cardFrame = mk(RB(CARD_W + .04, .94, .015, .006), MX.brass, card, 0, 0, -.009);
+mk(RB(1.4, .03, .05, .01), MX.brass, BO, -.3, 1.065, 4.92);
 const cardAnchor = new THREE.Object3D(); cardAnchor.position.z = .002; card.add(cardAnchor);
 const cardEl = h('form', 'w-card', `<h3>Book a <em>screening.</em></h3><p class="ld">Got a world in your head? Tell Justin what you're dreaming up, then ring the bell.</p>
   <label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Message<textarea name="msg" rows="2" required placeholder="What are we building?"></textarea></label>
   <div class="ft"><button class="ring" type="submit">Ring the bell</button><span class="soc">Instagram · LinkedIn · YouTube</span></div>`);
 cardEl.setAttribute('aria-label', 'Book a screening: contact form'); cardEl.noValidate = false;
-panel(cardEl, 640, .88, cardAnchor, () => PROGRAM[scrI].id === 'boxoffice');
-const bell = new THREE.Group(); bell.position.set(.7, 1.05, 4.98); BO.add(bell);
+panel(cardEl, 640, CARD_W, cardAnchor, () => PROGRAM[scrI].id === 'boxoffice');
+const bell = new THREE.Group(); bell.position.set(.75, 1.05, 4.98); BO.add(bell);
 mk(new THREE.CylinderGeometry(.085, .09, .025, 24), MX.wood, bell, 0, .0125, 0);
 const dome = mk(new THREE.SphereGeometry(.068, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), MX.brass, bell, 0, .025, 0);
 mk(new THREE.CylinderGeometry(.01, .01, .035, 8), MX.brass, bell, 0, .105, 0);
@@ -1153,7 +1158,7 @@ const lapEl = h('div', 'w-lap', `<div class="hd"><i></i><span id="lSeat">Your la
   <button class="a" type="button" data-a="pixel"><span><img src="../assets/3d/pixel.webp" alt=""></span><b>Send Pixel</b></button><button class="a" type="button" data-a="cheer"><span>4</span><b>Cheer</b></button></div>
   <div class="ft"><span id="feed">Build the arch with the room.</span><button class="up" id="standUp" type="button">Stand up</button></div>`);
 panel(lapEl, 640, .316, lapAnchor, () => lap.visible && !book.visible);
-const lapLight = new THREE.PointLight(0x9fe8d2, 0, 1.2, 2); lapLight.position.set(0, .2, .1); lid.add(lapLight);
+const lapLight = { intensity: 0 };
 let tkA = null, lapA = null;
 
 /* ---------------- 8. seat lights: the audience switching on as people join ---------------- */
@@ -1192,18 +1197,54 @@ function picLight(parent, x, y, z, w) { mk(RB(w, .04, .06, .015), MX.brass, pare
 const stands = {};
 function plaque(id, parent, pos, rot, W, H) {
   const P = PROGRAM.find(p => p.id === id), g = new THREE.Group(); g.position.copy(pos); g.rotation.copy(rot); parent.add(g);
-  mk(RB(W + .05, H + .05, .03, .012), MX.plate, g, 0, 0, -.017);
-  for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) mk(new THREE.CylinderGeometry(.012, .012, .008, 12).rotateX(Math.PI / 2), MX.brass, g, sx * (W / 2 - .04), sy * (H / 2 - .04), .002);
+  const plate = mk(RB(W + .05, H + .05, .03, .012), MX.plate, g, 0, 0, -.017);
+  const screws = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => { const m = mk(new THREE.CylinderGeometry(.012, .012, .008, 12).rotateX(Math.PI / 2), MX.brass, g, sx * (W / 2 - .04), sy * (H / 2 - .04), .002); m.userData.s = [sx, sy]; return m });
   const a = new THREE.Object3D(); a.position.z = .003; g.add(a);
   const el = h('div', 'w-plq', `<div class="in"><p class="k">Screening ${P.n} · ${P.kind}</p><h2>${P.head}</h2><dl>${P.meta.slice(0, 2).map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl><p class="b">${P.body[0]}</p></div>`);
-  el.style.height = Math.round(760 * H / W) + 'px'; el.setAttribute('aria-label', `${P.title} — ${P.body[0]}`);
+  el.setAttribute('aria-label', `${P.title} — ${P.body[0]}`);
   panel(el, 760, W, a, () => PROGRAM[scrI].id === id && !book.visible);
-  fitQueue.push(el);
-  return { g, a, el };
+  const rec = { id, P, g, a, el, W, H, plate, screws, engraved: null }; plaques.push(rec);
+  return rec;
 }
-const fitQueue = [];
+const fitQueue = [], plaques = [];
+// measure each plaque's real rendered height (fonts loaded), then build the brass to fit it with even padding
+const measureHost = Object.assign(document.createElement('div'), { style: 'position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none' }); document.body.appendChild(measureHost);
+function engraveTex(P, W, H) {
+  const cw = 640, ch = Math.max(64, Math.round(cw * H / W));
+  return canvasTex(cw, ch, (x) => {
+    const g = x.createLinearGradient(0, 0, cw, ch); g.addColorStop(0, '#dcb977'); g.addColorStop(.5, '#c59b58'); g.addColorStop(1, '#d8b272'); x.fillStyle = g; x.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,240,205,${Math.random() * .08})`; x.fillRect(Math.random() * cw, Math.random() * ch, 30 + Math.random() * 120, 1) }
+    const ink = (t, y, font) => { x.font = font; x.fillStyle = 'rgba(255,238,200,.55)'; x.fillText(t, cw / 2, y + 2); x.fillStyle = '#3a2410'; x.fillText(t, cw / 2, y) };
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    ink(`SCREENING ${P.n}`, ch * .3, '600 30px "JetBrains Mono", monospace');
+    x.fillStyle = 'rgba(58,36,16,.5)'; x.fillRect(cw * .3, ch * .38, cw * .4, 2);
+    const t = strip(P.head).replace(/\s+/g, ' ').trim(), words = t.split(' '), lines = []; let ln = ''; x.font = '400 84px "Instrument Serif", Georgia, serif';
+    for (const w of words) { const tt = ln ? ln + ' ' + w : w; if (x.measureText(tt).width > cw * .82 && ln) { lines.push(ln); ln = w } else ln = tt } if (ln) lines.push(ln);
+    lines.forEach((l, k) => ink(l, ch * .55 + (k - (lines.length - 1) / 2) * 80, '400 84px "Instrument Serif", Georgia, serif'));
+  });
+}
+function fitPlate(r, hpx) {
+  const Hw = hpx * r.W / 760; r.H = Hw; r.el.style.height = hpx + 'px';
+  r.plate.geometry.dispose(); r.plate.geometry = RB(r.W + .05, Hw + .05, .03, .012);
+  r.screws.forEach(m => m.position.set(m.userData.s[0] * (r.W / 2 - .04), m.userData.s[1] * (Hw / 2 + .012), .002));
+  r.engraved = new THREE.MeshStandardMaterial({ map: engraveTex(r.P, r.W + .05, Hw + .05), roughnessMap: brushed, roughness: .8, metalness: .75, envMap: envTex, envMapIntensity: .35 });
+}
+function measurePlaques() {
+  for (const r of plaques) { const c = r.el.cloneNode(true); c.classList.add('w'); c.style.height = 'auto'; measureHost.appendChild(c); const hpx = Math.ceil(c.offsetHeight) + 24; measureHost.removeChild(c); if (hpx > 50) fitPlate(r, hpx) }
+  const c2 = cardEl.cloneNode(true); c2.style.height = 'auto'; measureHost.appendChild(c2); const ch = Math.ceil(c2.offsetHeight); measureHost.removeChild(c2);
+  if (ch > 50) { const Hw = ch * CARD_W / 640; cardEl.style.height = ch + 'px'; cardPlane.geometry.dispose(); cardPlane.geometry = new THREE.PlaneGeometry(CARD_W, Hw); cardFrame.geometry.dispose(); cardFrame.geometry = RB(CARD_W + .04, Hw + .04, .015, .006); card.position.y = 1.07 + Hw / 2 * Math.cos(.35); card.position.z = 4.93 + Hw / 2 * Math.sin(.35) }
+  const c3 = chartEl.cloneNode(true); measureHost.appendChild(c3); const hh3 = c3.scrollHeight; measureHost.removeChild(c3); if (hh3 > 660) chartEl.style.height = hh3 + 'px';
+  plaquesMeasured = true;
+}
+let plaquesMeasured = false;
+const fontsIn = Promise.all(['30px Fraunces', 'italic 30px Fraunces', '58px "Instrument Serif"', 'italic 58px "Instrument Serif"', '600 22px "JetBrains Mono"', '500 23px Inter', '600 15px Inter'].map(f => document.fonts ? document.fonts.load(f) : Promise.resolve())).catch(() => { });
+
 function fitPlaques() { for (let i = fitQueue.length - 1; i >= 0; i--) { const el = fitQueue[i]; if (!el.isConnected || el.offsetParent === null && el.style.display === 'none') continue; const b = el.querySelector('.b'); let fs = 30; while (el.scrollHeight > el.clientHeight + 2 && fs > 24) { fs -= 1; b.style.fontSize = fs + 'px' } fitQueue.splice(i, 1) } }
-function spotFor(g, from, to, angle = .6, I = 24) { const s = new THREE.SpotLight(0xffd6a6, I, 8, angle, .75, 1.6); s.userData.I = I; s.position.copy(g.localToWorld(from.clone())); s.target.position.copy(g.localToWorld(to.clone())); scene.add(s, s.target); return s }
+// one real spotlight travels to whichever stand is showing; the others keep a baked warm pool on the floor
+const standSpot = new THREE.SpotLight(0xffd6a6, 0, 8, .6, .75, 1.6); scene.add(standSpot, standSpot.target);
+const poolTex = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,120,.55)'); g.addColorStop(1, 'rgba(255,150,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128) });
+const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(.6, .45, .32) });
+function spotFor(g, from, to, angle = .6, I = 24) { const s = { position: g.localToWorld(from.clone()), target: g.localToWorld(to.clone()), angle, I, userData: { I } }; const p = new THREE.Mesh(blobGeo, poolMat); p.position.set(s.target.x, floorAt(s.target.z) + .008, s.target.z); p.scale.set(2.2, 1, 2.2); p.renderOrder = 2; scene.add(p); s.pool = p; return s }
 function stillClick(id, obj, j) { clickable(obj, () => { const P = PROGRAM.find(p => p.id === id); P.pin = j; markStills(id); tick(1.3, .08); if (PROGRAM[scrI].id !== id) go(id) }, 'still') }
 function station(g, pos, look, fovH) { return { pos: g.localToWorld(pos.clone()), look: g.localToWorld(look.clone()), fovH } }
 function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRAM.find(p => p.id === id), cur = stillIndex(P)[0]; s.frames.forEach((f, j) => { if (f) f.material = (j === cur && P.pin != null) ? MX.plate : MX.brass }) }
@@ -1236,16 +1277,19 @@ function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRA
   blob(g, 0, 1.0, .04, .55, .28, .6);
   for (const x of [-.6, .6]) mk(RB(.05, 1.36, .05, .015), MX.brass, g, x, .68, -.78);
   const lb = lightbox(g, 0, 1.76, -.78, 1.22, .76, 'pixel-chameleon.jpg');
-  const pl = plaque('pixel', g, V(0, .6, .52), new THREE.Euler(-.42, 0, 0), .84, .78);
+  const pl = plaque('pixel', g, V(0, .58, .64), new THREE.Euler(-.26, 0, 0), .84, .78);
+  mk(RB(.7, .05, .14, .015), MX.brass, g, 0, .19, .58);
   stillClick('pixel', lb.g, 0); stillClick('pixel', pix, 1);
-  stands.pixel = { g, plq: pl, frames: [], spot: spotFor(g, V(-.5, 3.3, 1.8), V(0, 1.1, 0), .6), station: station(g, V(-.45, 1.42, 3.0), V(0, .98, 0), 58) };
+  stands.pixel = { g, plq: pl, frames: [], spot: spotFor(g, V(-.3, 3.1, 2.4), V(0, .9, .3), .62, 26), station: station(g, V(-.45, 1.38, 3.1), V(0, .86, .2), 58) };
 }
 // Playset Arcade — right aisle: a drafting table, blueprint under a brass task lamp, the agents pinned on a cork board, a brass card on the table
 {
   const g = new THREE.Group(); g.position.set(6.25, rowY(1), -6.7); g.rotation.y = -Math.PI / 2; scene.add(g); g.updateMatrixWorld(true);
   blob(g, 0, 0, 0, 1.9, 1.2);
-  for (const [lx, lz] of [[-.72, -.4], [.72, -.4], [-.72, .4], [.72, .4]]) { const wz = g.localToWorld(V(lx, 0, lz)).z, by = floorAt(wz) - rowY(1); mk(RB(.05, .84 - by, .05, .015), MX.wood, g, lx, by + (.84 - by) / 2, lz) }
-  mk(RB(1.5, .05, .86, .015), MX.wood, g, 0, .84, 0);
+  // legs reach up to the tilted top (low at the front, high at the back); the apron sits under the lowest edge
+  const topY = lz => .93 - (lz / Math.cos(.6)) * Math.sin(.6) - .03;
+  for (const [lx, lz] of [[-.72, -.36], [.72, -.36], [-.72, .36], [.72, .36]]) { const wz = g.localToWorld(V(lx, 0, lz)).z, by = floorAt(wz) - rowY(1), ty = topY(lz); mk(RB(.05, ty - by, .05, .015), MX.wood, g, lx, by + (ty - by) / 2, lz) }
+  mk(RB(1.5, .04, .05, .012), MX.wood, g, 0, .5, .36); mk(RB(1.5, .04, .05, .012), MX.wood, g, 0, .5, -.36);
   const T = new THREE.Group(); T.position.set(0, .93, 0); T.rotation.x = .6; g.add(T);
   mk(RB(1.62, .035, .98, .012), MX.wood, T, 0, 0, 0); mk(RB(1.62, .03, .03, .01), MX.brass, T, 0, .03, .49);
   const bpMat = new THREE.MeshStandardMaterial({ map: cropTex('playset-blueprint.jpg', 1.61), roughness: .85 });
@@ -1263,15 +1307,16 @@ function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRA
   mk(new THREE.PlaneGeometry(.9, .56), new THREE.MeshStandardMaterial({ map: cropTex('playset-agents.jpg', .9 / .56), roughness: .8 }), cb, 0, 0, .018).rotation.z = -.025;
   for (const [px, py] of [[-.43, .26], [.43, .26], [-.43, -.26], [.43, -.26]]) mk(new THREE.SphereGeometry(.014, 10, 8), MX.brass, cb, px, py, .03);
   stillClick('arcade', bp, 0); stillClick('arcade', cb, 1);
-  stands.arcade = { g, plq: pl, frames: [], spot: lampSpot, station: station(g, V(.28, 1.95, 1.5), V(.05, 1.25, -.22), 60) };
+  stands.arcade = { g, plq: pl, frames: [], spot: lampSpot, station: station(g, V(.28, 1.95, 1.5), V(.05, 1.06, -.15), 60) };
 }
 // Systems — left wall: a triptych of tall backlit panels with picture lights, one shared wall plate
 {
   const g = new THREE.Group(); g.position.set(-7.13, 0, -6.6); g.rotation.y = Math.PI / 2; scene.add(g); g.updateMatrixWorld(true);
   const P = PROGRAM.find(p => p.id === 'systems');
-  [.51, -.35, -1.21].forEach((x, j) => { const lb = lightbox(g, x, 2.72, .05, .74, 1.2, P.stills[j][0]); picLight(g, x, 3.42, .22, .56); stillClick('systems', lb.g, j) });
-  const pl = plaque('systems', g, V(1.65, 2.12, .03), new THREE.Euler(0, 0, 0), 1.05, .95);
-  stands.systems = { g, plq: pl, frames: [], spot: spotFor(g, V(.3, 4.2, 1.9), V(.3, 2.45, 0), .85, 26), station: station(g, V(.32, 2.45, 3.3), V(.34, 2.36, 0), 62) };
+  [[.25, 2.95, 1.2], [-1.0, 3.32, .92], [-1.0, 2.6, .92]].forEach(([x, y, w], j) => { const hh = w / 1.6095, lb = lightbox(g, x, y, .05, w, hh, P.stills[j][0]); stillClick('systems', lb.g, j) });
+  picLight(g, .25, 3.42, .22, .7); picLight(g, -1.0, 3.72, .22, .6);
+  const pl = plaque('systems', g, V(1.55, 2.6, .03), new THREE.Euler(0, 0, 0), 1.15, .95);
+  stands.systems = { g, plq: pl, frames: [], spot: spotFor(g, V(.3, 4.3, 2.0), V(.3, 2.8, 0), .85, 26), station: station(g, V(.5, 2.85, 3.0), V(.52, 2.82, 0), 62) };
 }
 // stand-focused shots for portrait screens (phones): close on the plaque
 const QQ = new THREE.Quaternion();
@@ -1342,13 +1387,13 @@ function closeProgram() { book.visible = false; document.body.classList.remove('
 const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fovH: 70 };
 const ST = {
   playset: { pos: V(-6.5, 2.25, -10.55), look: V(1.0, 2.15, 2.6), fovH: 74 },
-  boxoffice: { pos: V(-3.8, y9 + 1.8, 3.3), look: V(-4.6, y9 + 1.45, 5.12), fovH: 64 },
+  boxoffice: { pos: V(-3.95, y9 + 1.85, 2.5), look: V(-4.5, y9 + 1.9, 5.2), fovH: 64 },
 };
 const portrait = () => vw() / vh() < .9;
 function stationShot(id) {
   const st = stands[id];
-  if (st) { if (portrait() && full3d) return plaqueShot(st.plq.a, 1.75); const s0 = { pos: st.station.pos.clone(), look: st.station.look.clone(), fovH: st.station.fovH }; if (portrait()) { s0.pos.addScaledVector(s0.pos.clone().sub(s0.look).normalize(), 1.4); s0.fovH = 66 } return s0 }
-  if (id === 'boxoffice' && portrait()) return plaqueShot(cardAnchor, 1.5);
+  if (st) { if (portrait() && full3d) return plaqueShot(st.plq.a, clamp(st.plq.W * 1.55, .8, 1.75)); const s0 = { pos: st.station.pos.clone(), look: st.station.look.clone(), fovH: st.station.fovH }; if (portrait()) { s0.pos.addScaledVector(s0.pos.clone().sub(s0.look).normalize(), 1.4); s0.fovH = 66 } return s0 }
+  if (id === 'boxoffice' && portrait()) return plaqueShot(cardAnchor, 2.05);
   const s = ST[id], pos = s.pos.clone(), look = s.look.clone();
   if (portrait()) { const back = pos.clone().sub(look).setY(0).normalize(); pos.addScaledVector(back, id === 'boxoffice' ? .9 : 1.6); pos.y += .25 }
   return { pos, look, fovH: portrait() ? 66 : s.fovH };
@@ -1629,8 +1674,10 @@ if ('IntersectionObserver' in window) {
 const tmpP = new THREE.Vector3(), lidCol = new THREE.Color(), fwd = new THREE.Vector3(), upv = new THREE.Vector3();
 let last = performance.now(), ctrTimer = 0, frameN = 0;
 // adaptive quality: if frames run long for ~2 s, step down pixel ratio, then bloom, then the off-station spotlights
+const fpsEl = /[?&]fps/.test(location.search) ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;left:24px;top:64px;z-index:60;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.6);font:600 12px/1 JetBrains Mono,monospace;color:#9ff0c8;pointer-events:none' }) : null;
+if (fpsEl) window.__dbg = { M, MX, scene, renderer, composer, bloom, screenLight };
 let tier = 0, ftAvg = 16, slowFor = 0; const bootT = performance.now(); const lockQ = /[?&]quality=high/.test(location.search);
-function setTier(t) { tier = clamp(t, 0, 3); const pr = tier >= 1 ? Math.max(1, PR * .7) : PR; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); bloom.enabled = tier < 2; resize() }
+function setTier(t) { tier = clamp(t, 0, 3); const pr = tier >= 1 ? Math.max(1, PR * .7) : PR, ms = tier >= 1 ? 0 : 2; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); for (const r of [composer.renderTarget1, composer.renderTarget2]) if (r.samples !== ms) { r.samples = ms; r.dispose() } bloom.enabled = tier < 2; dustPts.visible = tier < 3; resize() }
 addEventListener('preshow:done', () => { if (state.mode === 'intro') state.mode = 'wide' });
 if (window.__introDone) state.mode = 'wide';
 function frame(now) {
@@ -1659,13 +1706,15 @@ function frame(now) {
   const flick = playing && !RMo ? .94 + Math.random() * .06 : .97;
   const scrB = PJ * flick * (1 + ck * .12 + lk * .08);
   screenMat.color.setRGB(1.02 * scrB, 1.0 * scrB, .97 * scrB);
-  screenLight.intensity = 3.6 * scrB; spill.intensity = 4 * scrB;
+  screenSpot.intensity = 70 * scrB;
   hemi.intensity = .1 + H * .9; house.intensity = H * 60; key.intensity = .4 + H * .6;
   const pulse = (1 + ck * (.5 + .5 * Math.sin(clock * 9)) + lk * .5) * (1 - .55 * DIP);
   sconceLights.forEach(L => L.intensity = (4.5 + H * 6) * pulse);
   shadeMat.color.setRGB(2.1 * pulse, 1.25 * pulse, .66 * pulse); washMat.color.setRGB(.5 * pulse * (1 + H * .6), .36 * pulse * (1 + H * .6), .26 * pulse * (1 + H * .6));
-  for (const id in stands) { const sp = stands[id].spot, cur = PROGRAM[scrI].id === id; sp.intensity = sp.userData.I * (cur ? 1 : tier >= 3 ? 0 : .12) * (1 - .4 * DIP) }
-  if (fitQueue.length) fitPlaques();
+  { const st = stands[PROGRAM[scrI].id]; if (st) { const s = st.spot; if (standSpot.userData.for !== s) { standSpot.userData.for = s; standSpot.position.copy(s.position); standSpot.target.position.copy(s.target); standSpot.angle = s.angle } standSpot.intensity = s.I * (1 - .4 * DIP) } else standSpot.intensity = 0 }
+  if (frameN % 20 === 0) for (const r of plaques) { if (r.engraved && r.el.style.display !== 'none' && r.el.isConnected && r.el.scrollHeight > r.el.clientHeight + 1) fitPlate(r, r.el.scrollHeight + 16) }
+  for (const r of plaques) { if (!r.engraved) continue; const own = PROGRAM[scrI].id === r.id && !book.visible, m = own ? MX.plate : r.engraved; if (r.plate.material !== m) r.plate.material = m }
+  if (fpsEl && frameN % 15 === 0) fpsEl.textContent = `${ftAvg.toFixed(1)} ms · ${Math.round(1000 / Math.max(1, ftAvg))} fps · tier ${tier}`;
   ftAvg = lerp(ftAvg, Math.min(realMs, 1000), .12);
   if (!lockQ && state.mode !== 'intro' && now - bootT > 5000 && tier < 3) { slowFor = ftAvg > 22 ? slowFor + realMs / 1000 : Math.max(0, slowFor - realMs / 1000); if (slowFor > 2) { setTier(tier + 1); slowFor = 0; ftAvg = 16 } }
   beamUniforms.uTime.value = clock; beamUniforms.uI.value = (.11 + ck * .05) * PJ; dustUniforms.uTime.value = clock; dustUniforms.uA.value = PJ;
@@ -1752,24 +1801,26 @@ function frame(now) {
   }
 
   botStep();
-  if (now - lastDraw > 30) { drawScreen(Math.min(.1, (now - lastDraw) / 1000)); lastDraw = now }
-  composer.render(dt);
-  syncPanels(); css3.render(cssScene, camera);
+  const _t0 = performance.now(); if (now - lastDraw > 30) { drawScreen(Math.min(.1, (now - lastDraw) / 1000)); lastDraw = now }
+  const _t1 = performance.now(); composer.render(dt);
+  const _t2 = performance.now(); syncPanels(); css3.render(cssScene, camera); const _t3 = performance.now();
+  if (fpsEl) { const P = window.__prof || (window.__prof = { pre: 0, screen: 0, gl: 0, css: 0 }), k = .1; P.pre = lerp(P.pre, _t0 - now, k); P.screen = lerp(P.screen, _t1 - _t0, k); P.gl = lerp(P.gl, _t2 - _t1, k); P.css = lerp(P.css, _t3 - _t2, k) }
   requestAnimationFrame(frame);
 }
 
 function resize() {
   const w = vw(), hh = vh(); camera.aspect = w / hh; camera.updateProjectionMatrix();
-  renderer.setSize(w, hh, false); composer.setSize(w, hh); bloom.setSize(w / 2, hh / 2); css3.setSize(w, hh);
+  renderer.setSize(w, hh, false); composer.setSize(w, hh); bloom.setSize(Math.round(w / 2.6), Math.round(hh / 2.6)); css3.setSize(w, hh);
   if (!fly && !sitting()) { const s = stationShot(PROGRAM[scrI].id); shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH }
 }
 addEventListener('resize', resize);
 resize();
 go(scrI, { instant: true, force: true });
+fontsIn.then(() => setTimeout(measurePlaques, 60)); setTimeout(() => { if (!plaquesMeasured) measurePlaques() }, 4000);
 requestAnimationFrame(frame);
 // ready = first frames drawn + textures in (or a timeout); the pre-show and the loader wait for it
 let readySent = false;
-function sendReady() { if (readySent) return; readySent = true; window.__sceneReady = true; $('loader').classList.add('done'); dispatchEvent(new Event('scene:ready')) }
+function sendReady() { if (readySent) return; if (!plaquesMeasured) measurePlaques(); readySent = true; window.__sceneReady = true; $('loader').classList.add('done'); dispatchEvent(new Event('scene:ready')) }
 (function waitReady(t0) { if ((assetsReady && frameN > 2) || performance.now() - t0 > 9000) sendReady(); else setTimeout(() => waitReady(t0), 120) })(performance.now());
 
 /* ---------------- debug / QA hook ---------------- */

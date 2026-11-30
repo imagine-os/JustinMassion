@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Justin Massion — World Run, a playable portfolio (Concept O)</title>
 <meta name="description" content="Justin Massion's portfolio as a playable side-scroller: run Guatapé, open idea crates, climb the Academy bookshelf and glide up El Peñol to get in touch.">
+<meta name="theme-color" content="#62b2e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Justin Massion · JAM Studios">
+<meta property="og:title" content="World Run: Justin Massion's playable portfolio">
+<meta property="og:description" content="Run through Guatapé, open seven worlds of work, climb nine books and glide up El Peñol to say hello. Or skip straight to the portfolio.">
+<meta property="og:image" content="../concept-o.jpg">
+<meta property="og:image:alt" content="A sunny side-scrolling level through Guatapé with Justin Massion in a red cape">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="World Run: Justin Massion's playable portfolio">
+<meta name="twitter:description" content="Theme-park storytelling, AI and spatial computing, as a game you can play in a minute.">
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="../assets/img/justin-hover.webp">
+<link rel="preload" as="image" href="../assets/img/justin-fly.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,39 +31,42 @@ button{font:inherit;color:inherit;cursor:pointer}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 
 /* ---------- HUD ---------- */
-.hud{position:fixed;top:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:16px 18px;pointer-events:none;transition:opacity .5s,transform .5s}
+.hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;padding-top:max(16px,env(safe-area-inset-top));pointer-events:none;transition:opacity .5s,transform .5s}
 body.is-title .hud{opacity:0;transform:translateY(-12px)}
-.hud-l,.hud-r{display:flex;gap:8px;align-items:center}
-.hud-r{justify-content:flex-end}
+.hud-r{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .pill{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,250,242,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px -14px rgba(70,32,8,.6),inset 0 0 0 1px rgba(255,255,255,.7);font-size:14px;font-weight:600;color:var(--ink)}
-.stat b{font:800 19px/1 Inter;font-variant-numeric:tabular-nums;min-width:1.4em}
-.stat span{color:var(--ink2);font-weight:500;font-size:13px}
-.ico-spark{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,190,60,.8))}
-.stat.bump{animation:bump .35s cubic-bezier(.3,1.8,.5,1)}
-@keyframes bump{40%{transform:scale(1.12)}}
-.zone{gap:10px;padding:0 18px 0 6px;font-weight:600}
-.zone i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;font:800 13px Inter}
-.zone span{font-family:Fraunces,serif;font-weight:700;font-size:16px;white-space:nowrap}
+.zone{gap:10px;padding:0 18px 0 6px;font-weight:600;min-width:0}
+.zone i{flex:none;font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;font:800 13px Inter;font-variant-numeric:tabular-nums}
+.zone span{font-family:Fraunces,serif;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone small{flex:none;font:600 13px Inter;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.zone small::before{content:"";display:inline-block;width:1px;height:14px;margin:0 10px 0 0;vertical-align:-2px;background:var(--line)}
 .worlds{padding:0 8px 0 14px;gap:10px}
-.worlds .lbl{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.worlds .lbl{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .worlds .lbl b{color:var(--ink);font-weight:800}
 .wrow{display:flex;gap:4px}
-.wd{width:28px;height:28px;border-radius:50%;padding:0;border:2px dashed rgba(38,23,14,.25);background:rgba(38,23,14,.05);overflow:hidden;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.7,.5,1),border-color .3s}
+.wd{width:28px;height:28px;border-radius:50%;padding:0;border:1.5px solid rgba(38,23,14,.16);background:rgba(38,23,14,.04);overflow:hidden;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.7,.5,1),border-color .3s}
 .wd img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
-.wd.on{border:2px solid #fff;box-shadow:0 0 0 2px var(--mango);transform:scale(1.08)}
+.wd.on{border:2px solid #fff;box-shadow:0 0 0 1.5px var(--mango)}
 .wd.on img{opacity:1}
 .wd:disabled{cursor:default}
+.wd:not(:disabled):hover{transform:scale(1.1)}
+.wd.new{animation:wnew .7s cubic-bezier(.3,1.7,.5,1)}
+@keyframes wnew{40%{transform:scale(1.35)}}
 .ib{width:42px;padding:0;justify-content:center}
 .ib svg{width:18px;height:18px}
 .skip{white-space:nowrap;background:var(--ink);color:#fff8ec;box-shadow:0 10px 26px -12px rgba(38,23,14,.8)}
 .skip:hover{background:#3b2618}
 .skip .s-short{display:none}
 :focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.pill:focus-visible,.btn:focus-visible,.t-start:focus-visible{outline-offset:4px}
+/* the concept switcher steps aside while a dialog is open */
+body.dlg-open .vsw{opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 
-/* ---------- Pixel bubble, banner, toast ---------- */
-.say{position:fixed;left:0;top:0;z-index:15;max-width:250px;padding:10px 14px;border-radius:18px 18px 18px 5px;background:#fff;color:var(--ink);font:600 14px/1.35 Inter;box-shadow:0 14px 30px -12px rgba(50,25,8,.55);pointer-events:none;opacity:0;transform:translate(-8%,-100%) scale(.7);transform-origin:0 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-.say.on{opacity:1;transform:translate(-8%,-100%) scale(1)}
-.say b{color:var(--mint)}
+/* ---------- caption bubble (Justin), banner, toast ---------- */
+.say{position:fixed;left:0;top:0;z-index:15;width:max-content;max-width:min(270px,calc(100vw - 32px));padding:10px 14px 11px;border-radius:14px;background:rgba(38,23,14,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff8ec;font:500 14px/1.4 Inter;letter-spacing:.005em;text-align:center;box-shadow:0 16px 30px -14px rgba(30,12,2,.7);pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% + 6px));transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:0 0 3px 0;transform:rotate(45deg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.say.on{opacity:1;transform:translate(-50%,-100%)}
+.say kbd{min-width:22px;height:21px;padding:0 5px;margin:0 1px;font-size:11px;vertical-align:1px;box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .banner{position:fixed;left:50%;top:76px;z-index:18;transform:translate(-50%,-30px);opacity:0;pointer-events:none;text-align:center;transition:opacity .45s,transform .6s cubic-bezier(.3,1.5,.5,1)}
 .banner.on{opacity:1;transform:translate(-50%,0)}
 .banner small{display:block;font:700 12px Inter;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(60,25,5,.45)}
@@ -78,6 +93,13 @@ body:not(.is-title) .title{opacity:0;visibility:hidden}
 .t-start{display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 28px 0 12px;border:0;border-radius:999px;background:var(--ink);color:#fff8ec;font:700 17px Inter;box-shadow:0 18px 36px -14px rgba(38,23,14,.8);animation:breathe 2.4s ease-in-out infinite}
 .t-start .k{display:grid;place-items:center;height:38px;padding:0 14px;border-radius:99px;background:var(--mango);color:var(--ink);font-size:14px;font-weight:800}
 .t-start:hover{background:#3b2618}
+.t-start:disabled{animation:none;cursor:progress;opacity:.88}
+.t-start:disabled .k{background:rgba(255,248,236,.16);color:#fff8ec;min-width:38px;padding:0}
+.t-start:disabled .k::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,248,236,.35);border-top-color:#fff8ec;animation:spin .8s linear infinite}
+.t-start:disabled .k b{display:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+body.touch-on .t-start{padding-left:28px}
+body.touch-on .t-start .k{display:none}
 @keyframes breathe{50%{transform:translateY(-3px);box-shadow:0 24px 40px -16px rgba(38,23,14,.75)}}
 .t-keys{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font:500 14px Inter;color:var(--ink2)}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;margin-right:3px;border-radius:7px;background:#fff;box-shadow:0 2px 0 rgba(38,23,14,.18),inset 0 0 0 1px rgba(38,23,14,.12);font:700 12px Inter;color:var(--ink)}
@@ -97,8 +119,9 @@ body.is-title .touch{display:none}
 .tb.j.on{background:var(--terra2)}
 
 /* ---------- Dialogs ---------- */
-.dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(38,20,8,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-.dlg.on{opacity:1;visibility:visible}
+.dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(38,20,8,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+/* visible at once on open (so focus can land inside), hidden only after the fade-out on close */
+.dlg.on{opacity:1;visibility:visible;transition:opacity .3s,visibility 0s}
 .sheet{position:relative;width:min(880px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:26px;box-shadow:0 50px 90px -30px rgba(40,18,4,.65);transform:translateY(24px) scale(.96);transition:transform .45s cubic-bezier(.25,1.4,.5,1)}
 .dlg.on .sheet{transform:none}
 .x{position:absolute;right:14px;top:14px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(38,23,14,.07);display:grid;place-items:center}
@@ -121,11 +144,11 @@ body.is-title .touch{display:none}
 .card-body h2{margin:0;font:800 clamp(30px,3.4vw,44px)/1.02 Fraunces,serif;letter-spacing:-.01em}
 .card-body .type{display:inline-block;align-self:flex-start;margin-top:14px;padding:6px 12px;border-radius:99px;background:rgba(45,91,208,.1);color:var(--cobalt);font:700 13px Inter}
 .card-body p.line{margin:18px 0 0;font:500 18px/1.55 Inter;color:var(--ink2)}
-.pixq{display:flex;gap:12px;align-items:flex-end;margin:24px 0 26px}
-.pixq img{width:64px;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
-.pixq p{margin:0;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#e9f8ef;font:600 14px/1.4 Inter;color:#185f45}
+.card-body .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 28px;padding:16px 0 0;border-top:1px solid var(--line);font:600 13px Inter;color:var(--ink2)}
+.card-body .meta b{color:var(--ink);font-weight:700}
 .card-body .row{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .card-body .row small{color:var(--ink2);font-size:13px;margin-left:4px}
+.card-body .row small kbd{height:22px;min-width:24px;font-size:11px}
 
 /* contact */
 .contact{width:min(640px,100%);padding:42px 40px 34px;background:radial-gradient(120% 80% at 100% 0,#ffe3c2 0,rgba(255,227,194,0) 55%),var(--paper)}
@@ -140,9 +163,12 @@ body.is-title .touch{display:none}
 .fld textarea{min-height:110px;resize:vertical}
 .fld input:focus,.fld textarea:focus{border-color:var(--terra);box-shadow:0 0 0 4px rgba(222,85,39,.15)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.demo{margin:12px 0 0;font:500 13px Inter;color:var(--ink2)}
+.send-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:6px}
+.demo{margin:0;max-width:300px;font:500 13px/1.45 Inter;color:var(--ink2)}
 .thanks{display:none;text-align:center;padding:20px 0 6px}
-.thanks img{width:120px}
+.seal{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;background:var(--terra);color:#fff;box-shadow:0 0 0 8px rgba(222,85,39,.12),0 18px 30px -14px rgba(160,50,10,.7);animation:seal .6s cubic-bezier(.3,1.6,.5,1)}
+.seal svg{width:38px;height:38px}
+@keyframes seal{from{transform:scale(.4) rotate(-20deg);opacity:0}}
 .thanks h3{margin:8px 0 6px;font:800 30px Fraunces,serif}
 .thanks p{margin:0 0 20px;color:var(--ink2);font:500 16px/1.5 Inter}
 .contact.sent form{display:none}.contact.sent .thanks{display:block}
@@ -150,8 +176,12 @@ body.is-title .touch{display:none}
 /* pause */
 .pause{width:min(420px,100%);padding:40px 34px 32px;text-align:center}
 .pause h2{margin:0 0 6px;font:800 40px Fraunces,serif}
-.pause p{margin:0 0 24px;color:var(--ink2)}
+.pause p{margin:0 0 24px;color:var(--ink2);font:500 15px/1.5 Inter;text-wrap:balance}
+.pause .keys span{white-space:nowrap}
+.pause p b{color:var(--ink);font-weight:700}
 .pause .col{display:grid;gap:10px}
+.pause .keys{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font:500 13px Inter;color:var(--ink2)}
+body.touch-on .pause .keys{display:none}
 
 /* read the portfolio */
 .read{width:min(980px,100%);padding:0}
@@ -187,21 +217,24 @@ body.is-title .touch{display:none}
 .books span{font:500 13px Inter;color:var(--ink2)}
 .rs .lead{margin:0;max-width:640px;font:500 17px/1.6 Inter;color:var(--ink2)}
 .rs .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.rs .sign{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--line);font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 
 @media (max-width:760px){
-  .hud{grid-template-columns:1fr auto;grid-template-areas:"l r" "z z";padding:10px 10px;gap:8px}
-  .hud-l{grid-area:l}.hud-r{grid-area:r;gap:6px}.zone{grid-area:z;justify-self:center}
+  .hud{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));gap:6px}
+  .hud-r{gap:6px}
   .pill{height:38px;padding:0 12px;font-size:13px}
   .ib{width:38px;padding:0}
-  .stat b{font-size:17px}.stat span{display:none}
-  .zone{height:34px}.zone i{width:24px;height:24px;font-size:12px}.zone span{font-size:14px}
-  .worlds{position:fixed;top:56px;right:10px;height:34px;padding:0 6px 0 10px}
-  .worlds .lbl{font-size:12px}.worlds{gap:6px}.worlds .wl{display:none}
-  .wrow{gap:3px}.wd{width:19px;height:19px;border-width:1.5px}
-  .zone{position:fixed;top:56px;left:10px;max-width:calc(100vw - 222px)}
-  .zone span{overflow:hidden;text-overflow:ellipsis}
+  .zone{padding:0 12px 0 5px;gap:8px}.zone i{width:28px;height:28px;font-size:12px}.zone span{font-size:15px}
+  .zone small{font-size:12px}.zone small::before{display:none}
+  .zone small .lg{display:none}
+  .x{background:rgba(255,250,242,.92);box-shadow:0 6px 16px -8px rgba(30,12,2,.5)}
+  .read-hd strong{font-size:17px}
+  .worlds{padding:0 12px;gap:6px}.worlds .wl{display:none}.wrow{display:none}
+  .worlds .lbl{font-size:13px}
+  .worlds .lbl::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--mango);box-shadow:0 0 0 3px rgba(245,173,46,.25);vertical-align:0}
   .skip .s-long{display:none}.skip .s-short{display:inline}
-  .banner{top:110px}.toast{top:104px}
+  .banner{top:66px}.toast{top:62px}
+  .banner strong{font-size:38px}
   .title{align-items:flex-start;justify-content:center;padding:max(26px,env(safe-area-inset-top)) 20px 0}
   .title::before{background:linear-gradient(180deg,rgba(255,248,236,.82),rgba(255,248,236,.5) 55%,rgba(255,248,236,0) 72%)}
   .t-card{text-align:center;padding:28px 20px 22px;border-radius:24px}
@@ -217,7 +250,8 @@ body.is-title .touch{display:none}
   .card-media .stamp{left:26px;bottom:26px}
   .card-body{padding:24px 22px 24px}
   .card-body p.line{font-size:16px}
-  .pixq{margin:16px 0 18px}
+  .card-body .meta{margin:16px 0 20px}
+  .card-body .row small{display:none}
   .contact{padding:34px 22px 26px}
   .two{grid-template-columns:1fr;gap:0}
   .read-hd{padding:12px 12px 12px 20px}.read-hd nav{display:none}
@@ -226,7 +260,8 @@ body.is-title .touch{display:none}
   .proc{grid-template-columns:1fr 1fr}
 }
 @media (max-width:760px) and (pointer:fine){.t-keys .kb{display:flex}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+@media (max-width:380px){.zone small{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.t-start:disabled .k::before{border-top-color:rgba(255,248,236,.35)}}
 </style>
 </head>
 <body class="is-title">
@@ -234,20 +269,15 @@ body.is-title .touch{display:none}
 <canvas id="game" tabindex="-1" role="img" aria-label="World Run: a side-scrolling game through Justin Massion's portfolio. Use the Read the portfolio button for a text version."></canvas>
 
 <header class="hud" id="hud">
-  <div class="hud-l">
-    <div class="pill stat" id="sparkPill" aria-label="Sparks collected"><svg class="ico-spark" viewBox="-12 -12 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#f08a24"/></linearGradient></defs><path fill="url(#sg)" d="M0-11.5Q1.6-1.6 7 0 1.6 1.6 0 11.5-1.6 1.6-7 0-1.6-1.6 0-11.5Z"/></svg><b id="sc">0</b><span>sparks</span></div>
-    <div class="pill stat" id="stepPill" hidden aria-label="Steps climbed"><span style="display:inline">Steps</span><b id="stc">0</b><span>/ 740</span></div>
-  </div>
-  <div class="pill zone" id="zoneChip" aria-live="polite"><i id="zn">1</i><span id="zt">Guatapé — home base</span></div>
+  <div class="pill zone" id="zoneChip" role="status" aria-live="polite"><i id="zn" aria-hidden="true">1</i><span id="zt">Guatapé</span><small id="zsteps" hidden></small></div>
   <div class="hud-r">
-    <div class="pill worlds" aria-label="Worlds found"><span class="lbl"><span class="wl">Worlds </span><b id="wc">0</b>/7</span><div class="wrow" id="wrow"></div></div>
-    <button class="pill ib" id="sndBtn" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-    <button class="pill ib" id="pauseBtn" aria-label="Pause (Esc)" title="Pause (Esc / P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg></button>
-    <button class="pill skip" id="skipBtn"><span class="s-long">Skip the game — read the portfolio</span><span class="s-short">Read</span></button>
+    <div class="pill worlds" role="group" aria-label="Worlds found"><span class="lbl"><span class="wl">Worlds </span><b id="wc">0</b>/7</span><div class="wrow" id="wrow"></div></div>
+    <button class="pill ib" id="pauseBtn" aria-label="Pause and menu (Esc)" title="Pause (Esc)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg></button>
+    <button class="pill skip" id="skipBtn"><span class="s-long">Read the portfolio</span><span class="s-short">Read</span></button>
   </div>
 </header>
 
-<div class="say" id="say" role="status" aria-live="polite"></div>
+<div class="say" id="say" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="banner" id="banner" aria-hidden="true"><small id="bz">Zone 1 of 5</small><strong id="bn">Guatapé</strong><span id="bs">Home base</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><i class="bk" id="tbk"></i><div><small id="tsm">Book</small><strong id="tst"></strong><em id="tem"></em></div></div>
 
@@ -255,8 +285,8 @@ body.is-title .touch{display:none}
   <div class="t-card">
     <p class="t-kicker">JAM Studios · a playable portfolio</p>
     <h1 id="tt"><span class="t-name">Justin Massion</span><span class="t-run">World Run</span></h1>
-    <p class="t-sub">Run through Guatapé, bonk the idea crates to open Justin's 7 worlds, hop up 9 books and glide up the 740 steps of El Peñol to say hello.</p>
-    <button class="t-start" id="startBtn"><span class="k" id="startKey">Space</span><span id="startTxt">Press Space to start</span></button>
+    <p class="t-sub">Run through Guatapé, open the idea crates to find Justin's seven worlds of work, climb nine books and glide up the 740 steps of El Peñol to say hello.</p>
+    <button class="t-start" id="startBtn" disabled aria-busy="true"><span class="k" aria-hidden="true"><b>Space</b></span><span id="startTxt">Loading the world…</span></button>
     <ul class="t-keys">
       <li class="kb"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> run</li>
       <li class="kb"><kbd>Space</kbd> jump · hold to glide</li>
@@ -283,8 +313,8 @@ body.is-title .touch{display:none}
       <h2 id="cTitle">Project</h2>
       <span class="type" id="cType">Type</span>
       <p class="line" id="cLine"></p>
-      <div class="pixq"><img src="../assets/3d/pixel-peek.webp" alt=""><p id="cPix"></p></div>
-      <div class="row"><button class="btn hot" data-close id="cGo">Keep running →</button><small>Esc or Enter</small></div>
+      <p class="meta" id="cMeta"></p>
+      <div class="row"><button class="btn hot" data-close id="cGo">Keep running →</button><small><kbd>Enter</kbd> or <kbd>Esc</kbd></small></div>
     </div>
   </div>
 </div>
@@ -303,13 +333,15 @@ body.is-title .touch{display:none}
         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
       </div>
       <label class="fld"><span>What world should we build?</span><textarea name="msg" required></textarea></label>
-      <button class="btn hot" type="submit" id="send">Send the postcard</button>
-      <p class="demo">Demo form, nothing is sent.</p>
+      <div class="send-row">
+        <button class="btn hot" type="submit" id="send">Send the postcard</button>
+        <p class="demo">This preview doesn't send messages yet. On the live site, postcards go straight to Justin.</p>
+      </div>
     </form>
-    <div class="thanks">
-      <img src="../assets/3d/pixel-peek.webp" alt="">
-      <h3>Postcard sent! (Pretend.)</h3>
-      <p>This is a demo form, so nothing actually left the mountain. On the real site this goes straight to Justin.</p>
+    <div class="thanks" role="status">
+      <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Postcard received.</h3>
+      <p>Thank you for writing. This preview keeps your note on the mountain; on the live site it lands in Justin's inbox.</p>
       <button class="btn" data-close>Back to the summit</button>
     </div>
   </div>
@@ -319,12 +351,14 @@ body.is-title .touch{display:none}
 <div class="dlg" id="pauseDlg" role="dialog" aria-modal="true" aria-labelledby="pTitle" inert>
   <div class="sheet pause">
     <h2 id="pTitle">Paused</h2>
-    <p>Pixel is having a snack.</p>
+    <p id="pStats">Take your time. Your run is saved right where you left it.</p>
     <div class="col">
       <button class="btn hot" data-close>Resume</button>
       <button class="btn alt" id="pRead">Read the portfolio</button>
+      <button class="btn alt" id="pSnd" aria-pressed="true">Sound: on</button>
       <button class="btn alt" id="pRestart">Restart the run</button>
     </div>
+    <p class="keys"><span><kbd>←</kbd><kbd>→</kbd> run</span><span><kbd>Space</kbd> jump · hold to glide</span><span><kbd>M</kbd> sound</span></p>
   </div>
 </div>
 
@@ -343,8 +377,8 @@ body.is-title .touch{display:none}
         <div>
           <h2>Justin Massion, <em>Imagineer.</em></h2>
           <p>Experience designer working where theme-park storytelling meets AI and spatial computing. Justin builds worlds that feel like they were dreamed up in a theme-park back room, then ships them to the cloud.</p>
-          <p>Author · artist · entrepreneur. Studio: JAM Studios. Imagineering is 20% blueprint, 80% magic.</p>
-          <ul class="chips"><li>Los Angeles</li><li>Orlando</li><li>Guatapé, Colombia</li><li>3 cities · 7 worlds · 9 books</li></ul>
+          <p>Author, artist and entrepreneur, working out of JAM Studios. His rule of thumb: imagineering is 20% blueprint, 80% magic.</p>
+          <ul class="chips" aria-label="Based in"><li>Los Angeles</li><li>Orlando</li><li>Guatapé, Colombia</li></ul>
         </div>
       </div>
       <ol class="proc"><li>Sketch it in pencil</li><li>Blueprint the magic</li><li>Prototype with AI</li><li>Ship to the cloud</li></ol>
@@ -357,14 +391,15 @@ body.is-title .touch{display:none}
     <section class="rs" id="r-academy">
       <p class="eyebrow">04 · The Academy</p>
       <h2>JAM Academy — <em>the art of learning anything.</em></h2>
-      <p class="lead">A school for curious makers, opening with a waitlist. These nine books are on Justin's shelf.</p>
+      <p class="lead">A school for curious makers, opening soon with a waitlist. These nine books are the ones Justin keeps coming back to.</p>
       <ul class="books" id="rBooks"></ul>
     </section>
     <section class="rs" id="r-contact">
       <p class="eyebrow">05 · El Peñol — contact</p>
       <h2>Let's build a <em>world.</em></h2>
-      <p class="lead">Tell Justin what you're dreaming up. (No email is listed yet, so this opens a demo form.)</p>
-      <div class="acts"><button class="btn hot" id="rContact">Get in touch</button><button class="btn alt" data-close>Back to the game</button></div>
+      <p class="lead">A ride, a character, an AI-powered experience: tell Justin what you're dreaming up.</p>
+      <div class="acts"><button class="btn hot" id="rContact">Write to Justin</button><button class="btn alt" data-close id="rBack">Back to the game</button></div>
+      <p class="sign">Justin Massion · JAM Studios · Los Angeles · Orlando · Guatapé</p>
     </section>
   </div>
 </div>
@@ -384,13 +419,13 @@ const TAU = Math.PI * 2;
 
 /* ================= content ================= */
 const PROJECTS = [
-  { img: 'justin-guatape.jpg', title: 'Guatapé', type: 'Home base', zone: 'Found in Guatapé — home base', line: 'A portrait of Justin at Guatapé, his home base under El Peñol rock, 740 steps above the lake.', pix: 'Home base! The rock, the lake, the colours. I blend right in.' },
-  { img: 'pixel-chameleon.jpg', title: 'Pixel the Chameleon', type: 'Character design', zone: 'Found in the Workshop', line: 'A high-end 3D character: turnarounds, expressions, action poses and colour variations.', pix: "Hey, that's ME! Turnarounds and everything. My good side is all of them." },
-  { img: 'enterprise-workflow.jpg', title: 'Enterprise Workflow', type: 'Systems', zone: 'Found in the Workshop', line: 'A 10-station enterprise digital-transformation workflow.', pix: 'Ten stations, one very tidy journey. I counted twice.' },
-  { img: 'aluzina-os.jpg', title: 'Aluzina OS', type: 'Interface', zone: 'Found over the lake', line: 'An OS concept in its "after" state: cards of state machines floating in the sky.', pix: 'An operating system with cards in the sky. Very cloud. Very Justin.' },
-  { img: 'las-palmas.jpg', title: 'Las Palmas', type: 'Dashboard', zone: 'Found under the palms', line: 'A "Buenos días" morning-mode dashboard for a place to stay.', pix: '¡Buenos días! Even dashboards deserve a morning mode.' },
-  { img: 'playset-blueprint.jpg', title: 'Playset', type: 'Blueprint', zone: 'Found in Playset Arcade', line: 'Arcade cabinets drawn like a ride before they get built.', pix: 'Blueprinted like a ride, before a single screw. You just stood on one.' },
-  { img: 'playset-agents.jpg', title: 'Playset Agents', type: 'Game UI', zone: 'Found in Playset Arcade', line: 'AI agents presented like characters on a game select screen.', pix: 'Pick your agent! …Pick me? No? Okay.' },
+  { img: 'justin-guatape.jpg', title: 'Guatapé', type: 'Home base', zone: 'Found in Guatapé · home base', line: 'A portrait of Justin at Guatapé, his home base under El Peñol rock, 740 steps above the lake.' },
+  { img: 'pixel-chameleon.jpg', title: 'Pixel the Chameleon', type: 'Character design', zone: 'Found in the Workshop', line: 'A high-end 3D character: turnarounds, expressions, action poses and colour variations.' },
+  { img: 'enterprise-workflow.jpg', title: 'Enterprise Workflow', type: 'Systems', zone: 'Found in the Workshop', line: 'A 10-station enterprise digital-transformation workflow.' },
+  { img: 'aluzina-os.jpg', title: 'Aluzina OS', type: 'Interface', zone: 'Found over the lake', line: 'An OS concept in its "after" state: cards of state machines floating in the sky.' },
+  { img: 'las-palmas.jpg', title: 'Las Palmas', type: 'Dashboard', zone: 'Found under the palms', line: 'A "Buenos días" morning-mode dashboard for a place to stay.' },
+  { img: 'playset-blueprint.jpg', title: 'Playset', type: 'Blueprint', zone: 'Found in Playset Arcade', line: 'Arcade cabinets drawn like a ride before they get built.' },
+  { img: 'playset-agents.jpg', title: 'Playset Agents', type: 'Game UI', zone: 'Found in Playset Arcade', line: 'AI agents presented like characters on a game select screen.' },
 ];
 const BOOKS = [
   ['Whole Brain Power', 'Michael J. Gelb', '#2d5bd0'],
@@ -410,13 +445,15 @@ const ZONES = [
   { x: 6600, n: 'The Academy', chip: 'The Academy', sub: 'Nine books on the shelf' },
   { x: 8400, n: 'El Peñol', chip: 'El Peñol — contact', sub: '740 steps to the mailbox' },
 ];
+// Justin's own captions: short, first person, one idea each
 const ZLINES = [
-  'Hola! I\'m Pixel. You run, I ride. Deal?',
-  'The Workshop: ideas get sketched in pencil here first.',
-  'Playset Arcade! These cabinets were blueprinted like rides.',
+  '', // set at start: depends on keyboard vs touch
+  'The Workshop. Every idea starts here in pencil.',
+  'Playset Arcade. Each cabinet was blueprinted like a ride.',
   'The Academy. Nine books, and the shelf doubles as stairs.',
-  'El Peñol: 740 steps. The mailbox at the top goes to Justin.',
+  'El Peñol. 740 steps up to my mailbox, or ride the warm air.',
 ];
+const introLine = () => isTouch ? 'Welcome to Guatapé. Use the arrows to run and Jump to hop.' : 'Welcome to Guatapé. <kbd>→</kbd> to run, <kbd>Space</kbd> to jump.';
 
 /* ================= images ================= */
 function loadImg(src, cb) { const i = new Image(); i.decoding = 'async'; i.onload = () => { cb && cb(i); invalidate() }; i.src = src; return i }
@@ -451,7 +488,6 @@ function patchCap(img, cx, cy, r) {
 const IM = {
   hover: loadImg(R + 'img/justin-hover.webp', i => HOVER = patchCap(i, 88.7, 29.6, 11.8)),
   fly: loadImg(R + 'img/justin-fly.webp', i => FLY = patchCap(i, 629.6, 54.7, 12.6)),
-  peek: loadImg(R + '3d/pixel-peek.webp'),
   plane: loadImg(R + '3d/paper-plane.webp'),
   photo: loadImg(R + 'img/hero-photo.jpg'),
 };
@@ -519,7 +555,8 @@ function buildLevel() {
   let hx = -260, hi = 0;
   const addHouses = (to) => { while (hx < to) { const w = 230 + Math.round(hash(hi * 3.1) * 70), h = 300 + Math.round(hash(hi * 5.7) * 70); houses.push({ x: hx, w, h, c: HC[hi % HC.length], i: hi, door: hash(hi * 9.3) > .5 }); hx += w + 6; hi++ } };
   addHouses(470); hx = 1090; addHouses(2190);
-  palms.push({ x: 515, h: 330, lean: -.12 }, { x: 1065, h: 360, lean: .1 }, { x: 4450, h: 340, lean: -.08 }, { x: 4700, h: 380, lean: .12 }, { x: 4620, h: 260, lean: -.18 }, { x: 8530, h: 330, lean: .1 }, { x: 10180, h: 360, lean: -.1 }, { x: 10330, h: 290, lean: .14 });
+  // (no palm between 4500 and 4650: its crown used to sit right on the Las Palmas crate)
+  palms.push({ x: 515, h: 330, lean: -.12 }, { x: 1065, h: 360, lean: .1 }, { x: 4450, h: 340, lean: -.08 }, { x: 4700, h: 380, lean: .12 },{ x: 8650, h: 330, lean: .1 }, { x: 10180, h: 360, lean: -.1 }, { x: 10330, h: 290, lean: .14 });
   row(330, 598, 5, 38);
   arc(1000, 598, 4, 38, 30);
   B(1140, 520, 160); row(1172, 488, 3, 48);
@@ -571,14 +608,13 @@ function buildLevel() {
 
 /* ================= state ================= */
 let W = 0, H = 0, dpr = 1, scale = 1, viewW = 0, viewH = 0, camT0 = 0, isTouch = false;
-let booted = false, state = 'title', T = 0, acc = 0, alpha = 0, last = performance.now();
+let booted = false, state = 'title', T = 0, acc = 0, alpha = 0, last = performance.now(), still = false;
 let sparkN = 0, found = [], booksSeen = new Set(), zone = 0, zoneSeen = 0, maxClimb = 0, glided = false, jumped = false, idleT = 0, summitDone = false, lastBook = -1;
-const P = {}, PX = {}, cam = {};
+const P = {}, cam = {};
 const particles = [], said = new Set();
 function resetRun() {
   buildLevel();
   Object.assign(P, { x: 330, y: GY, vx: 0, vy: 0, ox: 330, oy: GY, px: 330, py: GY, face: 1, on: false, ground: null, coyote: 0, buffer: 0, cut: false, glide: false, inv: 0, knock: 0, sq: 0, sqv: 0, phase: 0, rot: 0, air: 0, spring: false, safeX: 330, safeY: GY, wasOn: false, hoverT: 0 });
-  Object.assign(PX, { x: 420, y: GY - 150, vx: 0, vy: 0, ox: 110, oy: GY - 150, face: 1, tilt: 0 });
   Object.assign(cam, { x: 600, t: camT0, ox: 600, ot: camT0, lead: 0 });
   sparkN = 0; found = new Array(7).fill(false); booksSeen = new Set(); zone = 0; zoneSeen = 0; maxClimb = 0; glided = false; jumped = false; summitDone = false; lastBook = -1;
   particles.length = 0; said.clear();
@@ -589,13 +625,14 @@ function resetRun() {
 function resize() {
   W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  scale = W < 760 ? Math.min(W / 500, H / 640) : Math.min(H / 760, W / 620);
+  // phones get a closer camera (≈450 world px across) so the run fills the screen instead of a tall empty sky
+  scale = W < 760 ? Math.min(W / 450, H / 600) : Math.min(H / 760, W / 620);
   scale = clamp(scale, .45, 1.7);
   viewW = W / scale; viewH = H / scale;
-  const margin = isTouch ? 330 : (W < 760 ? 260 : 150);
+  const margin = isTouch ? (W < 760 ? 280 : 300) : (W < 760 ? 240 : 150);
   camT0 = GY + margin - viewH;
   if (state === 'title') { cam.t = cam.ot = camT0 }
-  invalidate();
+  invalidate(); still = false;
 }
 addEventListener('resize', resize);
 
@@ -663,6 +700,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'KeyP' && state === 'play') { openDlg('pause'); return }
+  if (e.code === 'KeyM') { toggleSound(); return }
   if (state === 'title') {
     if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight' || e.code === 'KeyD') { if (e.target && e.target.closest && e.target.closest('#titleSkip')) return; e.preventDefault(); start() }
     return;
@@ -674,7 +712,9 @@ addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) inp[k] = false }
 addEventListener('blur', () => { inp.left = inp.right = inp.jump = false });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') openDlg('pause') });
 // touch buttons
-function touchOn() { if (!isTouch) { isTouch = true; document.body.classList.add('touch-on'); if (booted) resize(); $('#startKey').textContent = 'Tap'; $('#startTxt').textContent = 'Tap to start' } }
+function touchOn() { if (!isTouch) { isTouch = true; document.body.classList.add('touch-on'); if (booted) resize(); setStartLabel() } }
+let ready = false;
+function setStartLabel() { $('#startTxt').textContent = !ready ? 'Loading the world…' : isTouch ? 'Tap to start the run' : 'Start the run' }
 if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && matchMedia('(hover:none)').matches) touchOn();
 addEventListener('touchstart', touchOn, { passive: true, once: true });
 document.querySelectorAll('.tb').forEach(b => {
@@ -692,20 +732,29 @@ function focusables(el) { return [...el.querySelectorAll('button,a[href],input,t
 function trap(e) { const f = focusables(DLG[dlg]); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus() } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus() } }
 function openDlg(id, focusSel) {
   if (dlg) { DLG[dlg].classList.remove('on'); DLG[dlg].inert = true } else { dlgPrev = state; dlgFocus = document.activeElement }
-  dlg = id; const el = DLG[id]; el.inert = false; el.classList.add('on');
+  if (id === 'pause') pauseStats();
+  dlg = id; const el = DLG[id]; el.inert = false; el.classList.add('on'); document.body.classList.add('dlg-open'); still = false;
+  $('#hud').inert = true; $('#title').inert = true;
   if (state === 'play') state = 'dialog';
   inp.left = inp.right = inp.jump = false; document.querySelectorAll('.tb.on').forEach(b => b.classList.remove('on'));
   Snd.setWind(0); hideSay();
-  setTimeout(() => { const f = focusSel ? el.querySelector(focusSel) : focusables(el)[0]; f && f.focus({ preventScroll: true }) }, 60);
+  // on touch: no focus ring flash on open, and never pop the on-screen keyboard by focusing a form field
+  if (isTouch && focusSel === 'input') focusSel = '.x';
+  setTimeout(() => { const f = focusSel ? el.querySelector(focusSel) : focusables(el)[0]; f && f.focus({ preventScroll: true, focusVisible: !isTouch }) }, 60);
 }
 function closeDlg() {
   if (!dlg) return; const el = DLG[dlg]; el.classList.remove('on'); el.inert = true;
-  const was = dlg; dlg = null;
+  const was = dlg; dlg = null; document.body.classList.remove('dlg-open'); still = false;
+  $('#hud').inert = false; $('#title').inert = false;
   if (state === 'dialog') state = dlgPrev === 'title' ? 'title' : 'play';
   last = performance.now(); acc = 0;
-  if (state === 'title') { const f = dlgFocus && document.contains(dlgFocus) ? dlgFocus : $('#startBtn'); f.focus({ preventScroll: true }) }
+  if (state === 'title') { const f = dlgFocus && document.contains(dlgFocus) && !dlgFocus.disabled ? dlgFocus : $('#startBtn'); f.focus({ preventScroll: true }) }
+  else if (dlgFocus && dlgFocus.closest && dlgFocus.closest('.hud') && document.contains(dlgFocus)) dlgFocus.focus({ preventScroll: true });
   else cv.focus({ preventScroll: true });
-  if (was === 'card' && state === 'play') { const p = crateOpenFor; crateOpenFor = -1; if (p >= 0) say(PROJECTS[p].pix, 4200, true) }
+  if (was === 'card' && state === 'play') {
+    const p = crateOpenFor; crateOpenFor = -1; const n = found.filter(Boolean).length;
+    if (p >= 0 && n < 7 && !said.has('w' + n)) { said.add('w' + n); say(n === 1 ? 'One world found. Six more crates are hidden along the way.' : `${n} of 7 worlds found.`, 2600, true) }
+  }
 }
 Object.values(DLG).forEach(el => {
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) closeDlg() });
@@ -714,21 +763,37 @@ $('#pauseBtn').onclick = () => { if (state === 'play') openDlg('pause') };
 $('#skipBtn').onclick = () => openRead();
 $('#titleSkip').onclick = () => openRead();
 $('#pRead').onclick = () => openRead();
-$('#pRestart').onclick = () => { closeDlg(); resetRun(); state = 'play'; say(ZLINES[0], 3600, true) };
+$('#pRestart').onclick = () => { closeDlg(); resetRun(); state = 'play'; banner(0); say(introLine(), 4200, true) };
 $('#rContact').onclick = () => openContact(false);
-function openRead() { if (state === 'play') { } openDlg('read'); DLG.read.querySelector('.sheet').scrollTop = 0 }
+function openRead() {
+  $('#rBack').textContent = (dlg ? dlgPrev : state) === 'title' ? 'Play the game instead' : 'Back to the game';
+  openDlg('read', '.read-hd .x'); DLG.read.querySelector('.sheet').scrollTop = 0;
+}
+// in-sheet section links scroll the sheet, not the page, and leave the URL alone
+DLG.read.querySelectorAll('.read-hd nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); const t = DLG.read.querySelector(a.getAttribute('href')), sh = DLG.read.querySelector('.sheet');
+  if (t) sh.scrollTo({ top: t.offsetTop - DLG.read.querySelector('.read-hd').offsetHeight, behavior: reduce ? 'auto' : 'smooth' });
+}));
 $('#startBtn').onclick = () => start();
-$('#sndBtn').onclick = () => {
-  Snd.init(); Snd.on = !Snd.on; $('#sndWave').style.opacity = Snd.on ? 1 : .15; $('#sndBtn').setAttribute('aria-label', Snd.on ? 'Mute sound' : 'Unmute sound');
-  if (!Snd.on) Snd.setWind(0);
-};
+function toggleSound() {
+  Snd.init(); Snd.on = !Snd.on; if (!Snd.on) Snd.setWind(0);
+  const b = $('#pSnd'); b.textContent = Snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', Snd.on);
+  try { localStorage.setItem('o-sound', Snd.on ? 'on' : 'off') } catch (e) { }
+}
+$('#pSnd').onclick = toggleSound;
+function pauseStats() {
+  const n = found.filter(Boolean).length;
+  $('#pStats').innerHTML = `Your run so far: <b>${n} of 7</b> worlds, <b>${booksSeen.size} of 9</b> books, <b>${sparkN}</b> ${sparkN === 1 ? 'spark' : 'sparks'}.`;
+}
 // project card
 let crateOpenFor = -1;
 function openCard(i) {
   const p = PROJECTS[i]; crateOpenFor = i;
   $('#cImg').src = R + 'img/' + p.img; $('#cImg').alt = p.title + ' — ' + p.type;
-  $('#cTitle').textContent = p.title; $('#cType').textContent = p.type; $('#cLine').textContent = p.line; $('#cPix').textContent = p.pix; $('#cZone').textContent = p.zone;
-  $('#cStamp').textContent = `World ${found.filter(Boolean).length || 1} of 7 found`;
+  $('#cTitle').textContent = p.title; $('#cType').textContent = p.type; $('#cLine').textContent = p.line; $('#cZone').textContent = p.zone;
+  const n = Math.max(1, found.filter(Boolean).length);
+  $('#cStamp').textContent = `World ${i + 1} of 7`;
+  $('#cMeta').innerHTML = n >= 7 ? '<span><b>All 7 worlds found.</b> Next: the mailbox on top of El Peñol.</span>' : `<span><b>${n} of 7</b> worlds found</span><span>${7 - n} still hidden in the run</span>`;
   openDlg('card', '#cGo');
 }
 function openContact(fromGame) {
@@ -743,7 +808,6 @@ function openContact(fromGame) {
 $('#kForm').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if (!f.reportValidity()) return;
-  const r = $('#send').getBoundingClientRect(); window.funBurst && window.funBurst(r.left + r.width / 2, r.top, 90);
   Snd.win(); $('#contactSheet').classList.add('sent'); f.reset();
   setTimeout(() => $('#contactSheet .thanks .btn').focus(), 50);
 });
@@ -755,15 +819,23 @@ $('#kForm').addEventListener('submit', e => {
 })();
 
 /* ================= HUD ================= */
-let hudS = -1, hudW = -1, hudZ = -1, hudSt = -1;
+// Only what matters: where you are, which worlds you've opened, pause, and the way out to the portfolio.
+let hudW = -1, hudZ = -1, hudSt = -1;
 function updHud(force) {
-  if (force || sparkN !== hudS) { $('#sc').textContent = sparkN; if (!force) { const p = $('#sparkPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump') } hudS = sparkN }
   const wc = found.filter(Boolean).length;
-  if (force || wc !== hudW) { $('#wc').textContent = wc; document.querySelectorAll('.wd').forEach((d, i) => { d.classList.toggle('on', !!found[i]); d.disabled = !found[i]; d.setAttribute('aria-label', PROJECTS[i].title + (found[i] ? ' — open card' : ' (not found yet)')) }); hudW = wc }
+  if (force || wc !== hudW) {
+    $('#wc').textContent = wc;
+    document.querySelectorAll('.wd').forEach((d, i) => {
+      const was = d.classList.contains('on'); d.classList.toggle('on', !!found[i]); d.disabled = !found[i];
+      if (!force && found[i] && !was) { d.classList.remove('new'); void d.offsetWidth; d.classList.add('new') }
+      d.setAttribute('aria-label', found[i] ? `Reopen ${PROJECTS[i].title}` : 'World not found yet'); d.title = found[i] ? PROJECTS[i].title : '';
+    });
+    hudW = wc;
+  }
   const z = zoneAt(P.x || 0);
-  if (force || z !== hudZ) { $('#zn').textContent = z + 1; $('#zt').textContent = W < 760 ? ZONES[z].n : ZONES[z].chip; hudZ = z; $('#stepPill').hidden = z !== 4 }
+  if (force || z !== hudZ) { $('#zn').textContent = z + 1; $('#zt').textContent = ZONES[z].n; hudZ = z; $('#zsteps').hidden = z !== 4; hudSt = -1 }
   const st = Math.round(maxClimb * 740);
-  if (z === 4 && st !== hudSt) { $('#stc').textContent = st; hudSt = st }
+  if (z === 4 && st !== hudSt) { $('#zsteps').innerHTML = `${st}&thinsp;/&thinsp;740<span class="lg"> steps</span>`; hudSt = st }
 }
 function zoneAt(x) { let z = 0; ZONES.forEach((q, i) => { if (x >= q.x) z = i }); return z }
 let banT = 0;
@@ -776,13 +848,20 @@ function toast(small, title, em, color) {
   $('#tsm').textContent = small; $('#tst').textContent = title; $('#tem').textContent = em; $('#tbk').style.background = color;
   const t = $('#toast'); $('#banner').classList.remove('on'); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800);
 }
-// Pixel's speech bubble
-const sayEl = $('#say'); let sayT = 0, sayUntil = 0;
+// Justin's caption bubble: floats above his head (positioned in drawHero). Strings are all authored here, never user input.
+const sayEl = $('#say'); let sayT = 0, sayUntil = 0, sayOn = false;
 function say(text, ms = 3600, force) {
-  const now = performance.now(); if (!force && now < sayUntil - ms * .4) return;
-  sayEl.textContent = text; sayEl.classList.add('on'); sayUntil = now + ms; clearTimeout(sayT); sayT = setTimeout(hideSay, ms);
+  const now = performance.now(); if (!text || (!force && now < sayUntil - ms * .4)) return;
+  sayEl.innerHTML = text; sayEl.classList.add('on'); sayOn = true; placeSay(); sayUntil = now + ms; clearTimeout(sayT); sayT = setTimeout(hideSay, ms + (reduce ? 1200 : 0));
 }
-function hideSay() { sayEl.classList.remove('on') }
+function hideSay() { sayEl.classList.remove('on'); sayOn = false }
+let sayX = -1, sayY = -1;
+function placeSay(hx, hy) {
+  if (hx === undefined) { hx = (P.x - camL) * scale; hy = (P.y - PH - 26 - camT) * scale }
+  const hw = sayEl.offsetWidth / 2 || 120, topMin = (W < 760 ? 58 : 70) + sayEl.offsetHeight + 8;
+  const x = clamp(hx, hw + 12, W - hw - 12), y = clamp(hy, topMin, H - 20);
+  if (Math.abs(x - sayX) > .5 || Math.abs(y - sayY) > .5) { sayEl.style.left = x + 'px'; sayEl.style.top = y + 'px'; sayEl.style.setProperty('--tail', clamp(50 + (hx - x) / (hw * 2) * 100, 12, 88) + '%'); sayX = x; sayY = y }
+}
 function once(key, text, ms, force) { if (said.has(key)) return; said.add(key); say(text, ms, force) }
 
 /* ================= particles ================= */
@@ -794,12 +873,12 @@ function twinkle(x, y, n) { for (let i = 0; i < (reduce ? 2 : n); i++) { const a
 
 /* ================= game flow ================= */
 function start() {
-  if (state !== 'title') return;
+  if (state !== 'title' || !ready) return;
   Snd.init(); state = 'play'; document.body.classList.remove('is-title');
   P.vy = -200; P.on = false; P.hoverT = 0; cv.focus({ preventScroll: true });
   setTimeout(() => { banner(0); }, 250);
-  setTimeout(() => say(ZLINES[0], 3800, true), 1400);
-  zoneSeen = 0;
+  setTimeout(() => { if (state === 'play') say(introLine(), 4600, true) }, 1500);
+  zoneSeen = 0; idleT = 0;
 }
 function goto(i) {
   const pts = [[330, GY], [2300, GY], [4880, GY], [6700, GY], [8500, GY], [9420, -560], [3640, GY], [5235, 440]];
@@ -807,7 +886,6 @@ function goto(i) {
   if (state === 'title') start();
   Object.assign(P, { x, y, ox: x, oy: y, vx: 0, vy: 0, on: false });
   cam.x = cam.ox = clamp(x, viewW / 2, WW - viewW / 2); cam.t = cam.ot = Math.min(camT0, y - viewH * .62);
-  PX.x = PX.ox = x - 90; PX.y = PX.oy = y - 150;
 }
 
 /* ================= physics ================= */
@@ -826,7 +904,7 @@ function land(s, impact) {
   if (!P.wasOn && impact > 260) {
     const k = clamp(impact / 1300, 0, 1); P.sq = -.08 - .16 * k; P.sqv = 0; dust(P.x, P.y, 5 + k * 8, 90 + k * 140); if (impact > 500) Snd.land();
   }
-  if (s && s.book !== undefined && s.book !== lastBook) { lastBook = s.book; const b = BOOKS[s.book]; booksSeen.add(s.book); toast(`Book ${s.book + 1} of 9 · ${booksSeen.size}/9 read`, b[0], b[1], b[2]); Snd.note(Snd.mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19][s.book]), 'sine', .06, .4); if (booksSeen.size === 9) once('books', 'All nine books! JAM Academy is opening with a waitlist.', 4000, true) }
+  if (s && s.book !== undefined && s.book !== lastBook) { lastBook = s.book; const b = BOOKS[s.book]; booksSeen.add(s.book); toast(`Book ${s.book + 1} of 9 · ${booksSeen.size}/9 read`, b[0], b[1], b[2]); Snd.note(Snd.mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19][s.book]), 'sine', .06, .4); if (booksSeen.size === 9) once('books', 'All nine books. JAM Academy opens soon with a waitlist.', 4000, true) }
 }
 function stepPlayer() {
   const p = P;
@@ -859,7 +937,7 @@ function stepPlayer() {
   const inTh = thermals.some(th => p.x > th.x && p.x < th.x + th.w && p.y > th.y && p.y - PH < th.y + th.h);
   p.glide = !p.on && inp.jump && (p.vy > 0 || p.glide) && p.knock <= 0;
   if (p.glide) {
-    if (!glided) { glided = true; once('glide1', 'Look at that cape go! Keep holding to float.', 3000, true) }
+    if (!glided) { glided = true; once('glide1', 'That\'s the cape. Keep holding to float.', 2800, true) }
     if (inTh) p.vy = Math.max(p.vy - 3600 * DT, -420);
     else if (p.vy > GLIDE_F) p.vy = lerp(p.vy, GLIDE_F, clamp(DT * 14, 0, 1));
   } else if (inTh && !p.on) p.vy -= 900 * DT;
@@ -891,7 +969,7 @@ function stepPlayer() {
   }
   if (p.on) {
     p.ground = gr; p.air = 0; p.glide = false;
-    if (gr.spring) { p.vy = -1320; p.on = false; p.spring = true; p.cut = false; gr.sq = 1; Snd.boing(); p.sq = .18; dust(p.x, p.y, 6, 120); once('spring', 'Boing! Striped awnings are springy.', 2600) }
+    if (gr.spring) { p.vy = -1320; p.on = false; p.spring = true; p.cut = false; gr.sq = 1; Snd.boing(); p.sq = .18; dust(p.x, p.y, 6, 120); once('spring', 'Striped awnings are springy.', 2400) }
     else {
       land(gr, vyIn);
       if (!gr.mover && (gr.x === undefined || (p.x > gr.x + 24 && p.x < gr.x + gr.w - 24))) { p.safeX = p.x; p.safeY = p.y }
@@ -900,7 +978,7 @@ function stepPlayer() {
   // water & void
   if ((p.x > 3000 && p.x < 4400 && p.y > 700) || p.y > 1500) {
     if (p.y < 1500) { for (let i = 0; i < 18; i++) emit({ k: 'drop', x: p.x + (Math.random() - .5) * 30, y: 668, vx: (Math.random() - .5) * 260, vy: -200 - Math.random() * 380, g: 1300, life: .8, r: 3 + Math.random() * 3 }) }
-    Snd.splash(); respawn('Splash! The lake is lovely, but let\'s stay dry.');
+    Snd.splash(); respawn('Splash. Back to dry land.');
   }
   // squash spring + run phase
   p.sqv += (-p.sq * 260 - p.sqv * 16) * DT; p.sq += p.sqv * DT;
@@ -923,7 +1001,7 @@ function bonk(c) {
     for (let i = 0; i < 3; i++) emit({ k: 'spk', x: c.x + 28, y: c.y, vx: (i - 1) * 120, vy: -520, g: 1500, life: .6 });
     sparkN += 3; cards.push({ x: c.x + 28, y: c.y, t: 0, p: c.p });
     setTimeout(() => { if (state === 'play') openCard(c.p) }, 650);
-    if (found.every(Boolean)) setTimeout(() => once('all7', 'All seven worlds found! Now: up the rock.', 4000, true), 1500);
+    if (found.every(Boolean)) setTimeout(() => once('all7', 'All seven worlds found. Now, up the rock.', 4000, true), 1500);
   } else setTimeout(() => { if (state === 'play') openCard(c.p) }, 250);
 }
 function hurt(e) {
@@ -931,7 +1009,7 @@ function hurt(e) {
   p.inv = 1.4; p.knock = .32; p.vx = (p.x < e.x ? -1 : 1) * 430; p.vy = -560; p.on = false; Snd.hurt();
   const lose = Math.min(3, sparkN); sparkN -= lose;
   for (let i = 0; i < lose; i++) sparks.push({ x: p.x, y: p.y - 50, t: 0, taken: false, spill: { vx: (Math.random() - .5) * 500, vy: -500 - Math.random() * 200, age: 0 } });
-  say(e.k === 'block' ? 'Ouch, writer\'s block! Grab the spilled sparks.' : 'The deadline got you! Sparks spilled, scoop them up.', 2800, true);
+  say(e.k === 'block' ? 'Writer\'s block! Grab the spilled sparks.' : 'A deadline caught me. Scoop up the sparks.', 2600, true);
 }
 function stepWorld() {
   T += DT;
@@ -961,7 +1039,7 @@ function stepWorld() {
     if (p.x + PW - 4 > e.x - ew && p.x - PW + 4 < e.x + ew && p.y > top + 4 && p.y - PH < e.y - 2) {
       if (p.vy > 60 && p.py <= top + 18) {
         e.alive = false; e.pop = 0; p.vy = inp.jump ? -820 : -560; p.cut = !inp.jump; p.on = false; Snd.pop(); confetti(e.x, top + 10, 28); dust(e.x, e.y, 6);
-        sparkN += 2; say(e.k === 'block' ? ['Writer\'s block: cleared!', 'Pop! Ideas flowing again.', 'Blocked no more.'][Math.floor(Math.random() * 3)] : 'Deadline: beaten. Early, even.', 2400);
+        sparkN += 2; say(e.k === 'block' ? ['Writer\'s block, cleared.', 'Ideas flowing again.', 'Blocked no more.'][Math.floor(Math.random() * 3)] : 'Deadline beaten. Early, even.', 2200);
       } else hurt(e);
     }
   }
@@ -975,40 +1053,35 @@ function stepWorld() {
     const mb = mailbox, near = Math.abs(p.x - mb.x) < 46 && Math.abs(p.y - mb.y) < 40;
     if (near && !mb.near) {
       mb.open = 1; Snd.win();
-      if (!summitDone) { summitDone = true; maxClimb = 1; updHud(); const sx = (mb.x - camL) * scale, sy = (mb.y - 80 - camT) * scale; window.funBurst && window.funBurst(sx, sy, 120); confetti(mb.x, mb.y - 80, 60) }
+      if (!summitDone) { summitDone = true; maxClimb = 1; updHud(); confetti(mb.x, mb.y - 80, 60) }
       setTimeout(() => { if (state === 'play') openContact(true) }, 700);
     }
     mb.near = near; if (mb.open > 0) mb.open = Math.max(0, mb.open - DT * .3);
     hints();
   }
-  // Pixel follows on his paper plane
-  PX.ox = PX.x; PX.oy = PX.y;
-  const tx = state === 'title' ? p.x + 96 : p.x - p.face * 92, ty = (state === 'title' ? p.y - 150 : p.y - 128) + Math.sin(T * 2.3) * 7;
-  PX.vx += ((tx - PX.x) * 26 - PX.vx * 8.5) * DT; PX.vy += ((ty - PX.y) * 26 - PX.vy * 8.5) * DT;
-  PX.x += PX.vx * DT; PX.y += PX.vy * DT; PX.face = Math.abs(PX.vx) > 30 ? Math.sign(PX.vx) : PX.face; PX.tilt = lerp(PX.tilt, clamp(PX.vy / 900, -.3, .3), DT * 6);
   // particles
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i]; q.age += DT; if (q.age >= q.life) { particles.splice(i, 1); continue }
     q.vy += q.g * DT; q.vx *= Math.pow(q.drag, DT * 60); q.vy *= Math.pow(q.drag, DT * 60); q.x += q.vx * DT; q.y += q.vy * DT; q.rot += q.vr * DT;
   }
   // thermal wisps
-  if (!reduce && Math.random() < .3) { const th = thermals[0]; if (th.x + th.w > camL - 50 && th.x < camL + viewW + 50) emit({ k: 'wisp', x: th.x + 20 + Math.random() * (th.w - 40), y: camT + viewH + 20, vx: 0, vy: -260 - Math.random() * 120, life: 4, r: 3 + Math.random() * 4, ph: Math.random() * 6 }) }
+  if (!reduce && Math.random() < .3) { const th = thermals[0]; if (th.x + th.w > camL - 50 && th.x < camL + viewW + 50) emit({ k: 'wisp', x: th.x + 20 + Math.random() * (th.w - 40), y: Math.min(camT + viewH + 20, GY - 6), vx: 0, vy: -260 - Math.random() * 120, life: 4, r: 3 + Math.random() * 4, ph: Math.random() * 6 }) }
   // camera
   stepCam();
 }
 function hints() {
   const p = P;
-  if (p.x > 430) once('bill', 'That billboard? That\'s Justin. Imagineer, cape included.', 3800);
-  if (p.x > 1180) once('crate', 'See the floating crate? Jump and bonk it from below.', 3600);
-  if (p.x > 1900 && !glided) once('gl', 'Tip: hold jump while falling and the cape lets you glide.', 3800);
-  if (p.x > 2940) once('lake', 'Lake ahead! Ride the boat, then catch the paper plane up.', 3800);
-  if (p.x > 8640) once('th', 'Warm air rises by the rock. Hold jump inside it to glide straight up!', 4200);
-  if (p.x > 9200 && p.y < -540) once('top', 'We made it! The mailbox goes straight to Justin.', 4000, true);
-  if (p.x > 9800 && p.y > 600) once('back', 'The mailbox is up top. Up the stairs, or ride the warm air!', 3800);
+  if (p.x > 1180) once('crate', 'See that crate up high? Jump into it from below to open a project.', 4000);
+  if (p.x > 1900 && !glided) once('gl', 'Tip: hold jump while falling and the cape glides.', 3800);
+  if (p.x > 2940) once('lake', 'Lake ahead. Ride the boat, then hop onto the paper plane.', 3800);
+  if (p.x > 8640) once('th', 'Warm air rises by the rock. Hold jump inside it to float straight up.', 4200);
+  if (p.x > 9200 && p.y < -540) once('top', 'Made it. The mailbox is right ahead.', 3200, true);
+  if (p.x > 9800 && p.y > 600) once('back', 'The mailbox is up top: take the stairs, or ride the warm air.', 3800);
   const moving = inp.left || inp.right || inp.jump;
   idleT = moving ? 0 : idleT + DT;
-  if (idleT > 8) { idleT = -20; say(['Psst: hold jump in the air to glide.', 'I could ride this plane all day. Run right!', 'Press Esc any time to pause.'][Math.floor(Math.random() * 3)], 3400) }
+  if (idleT > 9) { idleT = -24; const L = ['Keep running right, more worlds ahead.', isTouch ? 'Hold Jump in the air to glide.' : 'Hold <kbd>Space</kbd> in the air to glide.', isTouch ? 'Tap pause any time.' : '<kbd>Esc</kbd> pauses the run any time.']; say(L[idleN++ % 3], 3400) }
 }
+let idleN = 0;
 function stepCam() {
   const p = P; cam.ox = cam.x; cam.ot = cam.t;
   const lt = state === 'title' ? 0 : p.face * viewW * (Math.abs(p.vx) > 60 ? .16 : .1);
@@ -1025,12 +1098,20 @@ function stepCam() {
 let camL = 0, camT = 0;
 const CACHE = new Map(); let cacheS = 0;
 function invalidate() { CACHE.clear() }
+// Static scenery is rasterised once per scale into offscreen canvases. Each one is capped at ~8 MP
+// (keeps the tall El Peñol bitmap inside iOS canvas limits) and evicted once it has been off-screen a while.
 function cached(key, x, y, w, h, fn) {
-  const S = scale * dpr; if (S !== cacheS) { CACHE.clear(); cacheS = S }
+  const S0 = scale * dpr; if (S0 !== cacheS) { CACHE.clear(); cacheS = S0 }
   let c = CACHE.get(key);
-  if (!c) { c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * S)); c.height = Math.max(1, Math.ceil(h * S)); const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, -x * S, -y * S); const sv = ctx; ctx = g; try { fn() } finally { ctx = sv } CACHE.set(key, c) }
-  ctx.drawImage(c, x, y, w, h);
+  if (!c) {
+    const S = Math.min(S0, Math.sqrt(8e6 / (w * h)));
+    c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * S)); c.height = Math.max(1, Math.ceil(h * S));
+    const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, -x * S, -y * S); const sv = ctx; ctx = g; try { fn() } finally { ctx = sv } CACHE.set(key, c);
+  }
+  c.used = T; ctx.drawImage(c, x, y, w, h);
 }
+let sweepT = 0;
+function sweepCache() { if (T - sweepT < 2) return; sweepT = T; for (const [k, c] of CACHE) if (T - (c.used || 0) > 6) { c.width = c.height = 0; CACHE.delete(k) } }
 const vis = (x, w, m = 60) => x + w > camL - m && x < camL + viewW + m;
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
 function fillRR(x, y, w, h, r, c) { ctx.fillStyle = c; rr(x, y, w, h, r); ctx.fill() }
@@ -1250,16 +1331,18 @@ function drawWorkshop() {
     else { ctx.strokeRect(x + 14, y + 16, w - 28, h - 40); ctx.beginPath(); ctx.moveTo(x + 14, y + 16); ctx.lineTo(x + w / 2, y + 4 + 2); ctx.lineTo(x + w - 14, y + 16); ctx.stroke(); ctx.strokeRect(x + w / 2 - 9, y + h - 44, 18, 20) }
     ctx.fillStyle = '#e4458b'; ctx.beginPath(); ctx.arc(x + 8, y + 7, 4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x + w - 8, y + 7, 4, 0, TAU); ctx.fill();
   };
-  bp(2620, 236, 118, 92, 0); bp(2310, 236, 100, 92, 1);
+  bp(2620, 222, 118, 92, 0); bp(2310, 222, 100, 92, 1);
   // process cards
   const P4 = ['Sketch it in pencil', 'Blueprint the magic', 'Prototype with AI', 'Ship to the cloud'];
   P4.forEach((t, i) => {
-    const cx = 2280 + i * 150, cy = 352, rot = (i % 2 ? .035 : -.03);
-    ctx.save(); ctx.translate(cx + 66, cy + 34); ctx.rotate(rot);
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-62, -28, 132, 66); fillRR(-66, -34, 132, 66, 4, '#fffaf0');
-    ctx.fillStyle = PAL[i]; ctx.fillRect(-66, -34, 132, 6);
-    ctx.fillStyle = PAL[i]; ctx.font = '800 13px Inter'; ctx.fillText('0' + (i + 1) + (i < 3 ? '  →' : ''), -54, -8);
-    ctx.fillStyle = '#26170e'; ctx.font = '700 15px Fraunces'; ctx.fillText(t, -54, 16);
+    // a gap after card 01 leaves clear air for the Pixel crate (2470) and the mini card that floats above it once opened
+    // cards sit between the blueprints (222–314) and the spark rows (≥379); titles wrap inside the card
+    const cx = [2226, 2540, 2690, 2840][i], cy = 316, rot = (i % 2 ? .035 : -.03);
+    ctx.save(); ctx.translate(cx + 68, cy + 34); ctx.rotate(rot);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-64, -28, 136, 66); fillRR(-68, -34, 136, 68, 4, '#fffaf0');
+    ctx.fillStyle = PAL[i]; ctx.fillRect(-68, -34, 136, 6);
+    ctx.fillStyle = PAL[i]; ctx.font = '800 12px Inter'; ctx.fillText('0' + (i + 1) + (i < 3 ? '  →' : ''), -56, -12);
+    ctx.fillStyle = '#26170e'; ctx.font = '700 14px Fraunces'; wrap(t, -56, 6, 114, 17);
     ctx.fillStyle = '#9a9a9a'; ctx.beginPath(); ctx.arc(0, -30, 3.5, 0, TAU); ctx.fill(); ctx.restore();
   });
   // workbench
@@ -1521,7 +1604,7 @@ function drawCrate(c) {
 function drawSparks() {
   for (const s of sparks) {
     if (s.taken || !vis(s.x - 20, 40)) continue;
-    const bob = s.spill ? 0 : Math.sin(s.t * 3) * 4, pulse = 1 + Math.sin(s.t * 5) * .06, z = 38 * pulse;
+    const bob = s.spill || reduce ? 0 : Math.sin(s.t * 3) * 4, pulse = reduce ? 1 : 1 + Math.sin(s.t * 5) * .06, z = 38 * pulse;
     if (s.spill && s.spill.age > 4 && Math.floor(s.spill.age * 10) % 2) continue;
     ctx.save(); ctx.translate(s.x, s.y + bob); ctx.rotate(Math.sin(s.t * 1.7) * .18); ctx.drawImage(SPARK, -z / 2, -z / 2, z, z); ctx.restore();
   }
@@ -1568,7 +1651,7 @@ function drawCards() {
   }
 }
 
-/* ---------- hero + Pixel ---------- */
+/* ---------- hero ---------- */
 function waveDraw(src, k, ax, ay, wf, amp, t, flip) {
   const iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight, n = 26, cw = iw / n;
   ctx.save(); if (flip) ctx.scale(-1, 1);
@@ -1588,39 +1671,28 @@ function drawHero() {
   const standing = (p.on || title) && !(title && false);
   if (standing) {
     const src = HOVER || (ok(IM.hover) ? IM.hover : null); if (!src) return;
-    const run = clamp(Math.abs(p.vx) / RUN, 0, 1), bob = title ? -26 - Math.sin(p.hoverT * 2.2) * 8 : -Math.abs(Math.sin(p.phase * Math.PI)) * 6 * run;
+    const run = clamp(Math.abs(p.vx) / RUN, 0, 1), bob = title ? -26 - (reduce ? 0 : Math.sin(p.hoverT * 2.2) * 8) : -Math.abs(Math.sin(p.phase * Math.PI)) * 6 * run;
     const sy = 1 + p.sq + (title ? 0 : Math.sin(p.phase * Math.PI * 2) * .02 * run), sx = 1 - p.sq * .6, k = 112 / 560;
-    ctx.save(); ctx.translate(x, y + bob); ctx.rotate(p.rot + (title ? Math.sin(p.hoverT * 1.3) * .02 : 0)); ctx.scale(sx, sy);
-    waveDraw(src, k, 112, 556, u => sstep(.36, 1, u), 2.5 + run * 3.5, T * (7 + run * 8), p.face > 0);
+    ctx.save(); ctx.translate(x, y + bob); ctx.rotate(p.rot + (title && !reduce ? Math.sin(p.hoverT * 1.3) * .02 : 0)); ctx.scale(sx, sy);
+    waveDraw(src, k, 112, 556, u => sstep(.36, 1, u), (2.5 + run * 3.5) * (reduce ? .35 : 1), T * (7 + run * 8), p.face > 0);
     ctx.restore();
     if (title) { const g2 = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 44); g2.addColorStop(0, 'rgba(255,230,160,.5)'); g2.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = g2; ctx.fillRect(x - 50, y - 30, 100, 40) }
   } else {
     const src = FLY || (ok(IM.fly) ? IM.fly : null); if (!src) return;
     const k = 158 / 828;
     ctx.save(); ctx.translate(x, y - 50); ctx.rotate(p.rot);
-    waveDraw(src, k, 470, 215, u => sstep(.56, 0, u), p.glide ? 6 : 3.5, T * (p.glide ? 13 : 10), p.face < 0);
+    waveDraw(src, k, 470, 215, u => sstep(.56, 0, u), (p.glide ? 6 : 3.5) * (reduce ? .35 : 1), T * (p.glide ? 13 : 10), p.face < 0);
     ctx.restore();
     if (p.glide && !reduce && Math.random() < .5) emit({ k: 'tw', x: x - p.face * 50 + (Math.random() - .5) * 20, y: y - 50 + (Math.random() - .5) * 30, vx: -p.face * 60, vy: 20, life: .5, r: 2, drag: .95 });
   }
   ctx.globalAlpha = 1;
+  if (sayOn && !title) placeSay((x - camL) * scale, (y - PH - 22 - camT) * scale);
 }
 function groundBelow(x, y) {
   let best = null;
   for (const s of solids) { if (x < s.x || x > s.x + s.w || s.y < y - 2) continue; if (best === null || s.y < best) best = s.y }
   for (const r of ramps) { if (x < r.x1 || x > r.x2) continue; const ly = r.y1 + (x - r.x1) / (r.x2 - r.x1) * (r.y2 - r.y1); if (ly >= y - 2 && (best === null || ly < best)) best = ly }
   return best;
-}
-function drawPixel() {
-  const x = lerp(PX.ox, PX.x, alpha), y = lerp(PX.oy, PX.y, alpha), f = P.face;
-  if (!ok(IM.plane)) return;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(PX.tilt * f); if (f < 0) ctx.scale(-1, 1);
-  const pw = 104, ph = pw * IM.plane.naturalHeight / IM.plane.naturalWidth;
-  if (ok(IM.peek)) { const kw = 54, kh = kw * IM.peek.naturalHeight / IM.peek.naturalWidth; ctx.drawImage(IM.peek, -kw / 2 - 6, -kh + 4, kw, kh) }
-  ctx.drawImage(IM.plane, -pw / 2, -ph * .18, pw, ph);
-  ctx.restore();
-  // speech bubble follows Pixel
-  const sx = (x - camL) * scale, sy = (y - 44 - camT) * scale;
-  sayEl.style.left = clamp(sx - 20, 10, W - 260) + 'px'; sayEl.style.top = clamp(sy, 110, H - 40) + 'px';
 }
 function drawParticles() {
   for (const q of particles) {
@@ -1702,7 +1774,6 @@ function render() {
   drawSparks();
   drawEnemies();
   drawCards();
-  drawPixel();
   drawHero();
   drawParticles();
   drawWater();
@@ -1711,6 +1782,7 @@ function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const vg = ctx.createRadialGradient(cv.width / 2, cv.height * .45, cv.height * .35, cv.width / 2, cv.height * .5, cv.height * .95);
   vg.addColorStop(0, 'rgba(90,40,10,0)'); vg.addColorStop(1, 'rgba(90,40,10,.18)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, cv.width, cv.height);
+  sweepCache();
 }
 
 /* ================= loop ================= */
@@ -1722,27 +1794,37 @@ function frame(now) {
     alpha = acc / DT;
     if (state === 'play') { updHud(); Snd.setWind(P.glide ? .09 : 0) }
   }
-  render();
+  // behind an open dialog the world is frozen: paint it once, then let the GPU rest
+  if (state !== 'dialog' || !still) { render(); still = state === 'dialog' }
   requestAnimationFrame(frame);
 }
 
 /* ================= boot ================= */
 if (reduce) $('#rmNote').hidden = false;
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(invalidate);
-booted = true; resize(); resetRun(); resize();
+try { if (localStorage.getItem('o-sound') === 'off') { Snd.on = false; $('#pSnd').textContent = 'Sound: off'; $('#pSnd').setAttribute('aria-pressed', 'false') } } catch (e) { }
+// Loading: the start button stays in a quiet "loading" state until Justin's sprites and the canvas fonts are in,
+// so the first frame of play never shows an empty hero or fallback type. A timeout keeps slow networks moving.
+const fontsIn = document.fonts && document.fonts.load ? Promise.all(['800 33px Fraunces', 'italic 700 26px Fraunces', '700 15px Fraunces', '500 16px Inter', '700 14px Inter', '800 15px Inter'].map(f => document.fonts.load(f).catch(() => { }))) : Promise.resolve();
+const spritesIn = new Promise(res => { const chk = () => (HOVER && FLY) ? res() : setTimeout(chk, 60); chk() });
+function markReady() { if (ready) return; ready = true; const b = $('#startBtn'); b.disabled = false; b.removeAttribute('aria-busy'); setStartLabel(); invalidate() }
+Promise.all([fontsIn, spritesIn]).then(markReady); setTimeout(markReady, 6000);
+fontsIn.then(invalidate);
+booted = true; resize(); resetRun(); resize(); setStartLabel();
 requestAnimationFrame(t => { last = t; frame(t) });
-setTimeout(() => { if (state === 'title') $('#startBtn').focus({ preventScroll: true }) }, 300);
 
 window.__run = {
   goto, start, openCard, openContact: () => openContact(true), get state() { return state }, get player() { return { x: P.x, y: P.y, vx: P.vx, vy: P.vy, on: P.on, glide: P.glide } },
   get stats() { return { sparks: sparkN, worlds: found.filter(Boolean).length, books: booksSeen.size, climb: maxClimb } },
   place: (x, y) => { Object.assign(P, { x, y, ox: x, oy: y, vx: 0, vy: 0, on: false }) },
   input: inp, close: closeDlg, bonk: i => bonk(crates.find(c => c.p === i)),
+  get ready() { return ready }, get dialog() { return dlg }, get say() { return sayOn ? sayEl.textContent : '' },
+  get crates() { return crates.map(c => ({ x: c.x, y: c.y, w: c.w, p: c.p, open: c.open })) },
+  solidsAt: (x) => solids.filter(s => x >= s.x && x <= s.x + s.w && s.type !== 'ground').map(s => ({ type: s.type, x: s.x, y: s.y, w: s.w })),
 };
+window.__world = window.__run;
 })();
 </script>
-<script src="../switcher.js?v=20261126" data-root="../" data-current="o"></script>
-<script src="../fun.js?v=20261126" data-root="../" data-page="o"></script>
+<script src="../switcher.js?v=20261130" data-root="../" data-current="o"></script>
 <script src="../stock.js?v=20261126"></script>
 <script src="../personality.js?v=2" data-root="../"></script>
 </body>
