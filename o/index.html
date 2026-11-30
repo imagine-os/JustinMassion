@@ -182,6 +182,9 @@ body.is-title .touch{display:none}
 .pause .col{display:grid;gap:10px}
 .pause .keys{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font:500 13px Inter;color:var(--ink2)}
 body.touch-on .pause .keys{display:none}
+.pause .tkeys{display:none;margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font:500 13px/1.5 Inter}
+body.touch-on .pause .tkeys{display:block}
+.t-keys .tc{display:none}body.touch-on .t-keys .tc{display:block}
 
 /* read the portfolio */
 .read{width:min(980px,100%);padding:0}
@@ -289,7 +292,8 @@ body.touch-on .pause .keys{display:none}
     <button class="t-start" id="startBtn" disabled aria-busy="true"><span class="k" aria-hidden="true"><b>Space</b></span><span id="startTxt">Loading the world…</span></button>
     <ul class="t-keys">
       <li class="kb"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> run</li>
-      <li class="kb"><kbd>Space</kbd> jump · hold to glide</li>
+      <li class="kb"><kbd>Space</kbd> jump · twice, then hold to fly</li>
+      <li class="tc">Tap Jump to hop. Tap twice, then hold, to fly.</li>
       <li class="kb"><kbd>Esc</kbd> pause</li>
     </ul>
     <button class="t-skip" id="titleSkip">Skip the game — read the portfolio →</button>
@@ -358,7 +362,8 @@ body.touch-on .pause .keys{display:none}
       <button class="btn alt" id="pSnd" aria-pressed="true">Sound: on</button>
       <button class="btn alt" id="pRestart">Restart the run</button>
     </div>
-    <p class="keys"><span><kbd>←</kbd><kbd>→</kbd> run</span><span><kbd>Space</kbd> jump · hold to glide</span><span><kbd>M</kbd> sound</span></p>
+    <p class="keys"><span><kbd>←</kbd><kbd>→</kbd> run</span><span><kbd>Space</kbd> jump · hold to glide</span><span><kbd>Space</kbd><kbd>Space</kbd> + hold · fly</span><span><kbd>M</kbd> sound</span></p>
+    <p class="tkeys">Tap Jump to hop. Tap twice, then hold, to fly. Hold while falling to glide.</p>
   </div>
 </div>
 
@@ -609,14 +614,14 @@ function buildLevel() {
 /* ================= state ================= */
 let W = 0, H = 0, dpr = 1, scale = 1, viewW = 0, viewH = 0, camT0 = 0, isTouch = false;
 let booted = false, state = 'title', T = 0, acc = 0, alpha = 0, last = performance.now(), still = false;
-let sparkN = 0, found = [], booksSeen = new Set(), zone = 0, zoneSeen = 0, maxClimb = 0, glided = false, jumped = false, idleT = 0, summitDone = false, lastBook = -1;
+let sparkN = 0, found = [], booksSeen = new Set(), zone = 0, zoneSeen = 0, maxClimb = 0, glided = false, flown = false, jumped = false, idleT = 0, summitDone = false, lastBook = -1;
 const P = {}, cam = {};
 const particles = [], said = new Set();
 function resetRun() {
   buildLevel();
-  Object.assign(P, { x: 330, y: GY, vx: 0, vy: 0, ox: 330, oy: GY, px: 330, py: GY, face: 1, on: false, ground: null, coyote: 0, buffer: 0, cut: false, glide: false, inv: 0, knock: 0, sq: 0, sqv: 0, phase: 0, rot: 0, air: 0, spring: false, safeX: 330, safeY: GY, wasOn: false, hoverT: 0 });
+  Object.assign(P, { x: 330, y: GY, vx: 0, vy: 0, ox: 330, oy: GY, px: 330, py: GY, face: 1, on: false, ground: null, coyote: 0, buffer: 0, cut: false, glide: false, inv: 0, knock: 0, sq: 0, sqv: 0, phase: 0, rot: 0, air: 0, spring: false, safeX: 330, safeY: GY, wasOn: false, hoverT: 0, dj: false, fly: false, stam: 1, djT: 9, snap: 0, bumpT: 0, ringA: 0 });
   Object.assign(cam, { x: 600, t: camT0, ox: 600, ot: camT0, lead: 0 });
-  sparkN = 0; found = new Array(7).fill(false); booksSeen = new Set(); zone = 0; zoneSeen = 0; maxClimb = 0; glided = false; jumped = false; summitDone = false; lastBook = -1;
+  sparkN = 0; found = new Array(7).fill(false); booksSeen = new Set(); zone = 0; zoneSeen = 0; maxClimb = 0; glided = false; flown = false; jumped = false; summitDone = false; lastBook = -1;
   particles.length = 0; said.clear();
   updHud(true);
 }
@@ -675,6 +680,7 @@ const Snd = {
     this.note(f, 'sine', .09, .55); this.note(f * 2, 'triangle', .022, .3); this.note(f * 1.5, 'sine', .018, .4, .03);
   },
   jump() { this.note(300, 'sine', .05, .16, 0, 520, false) },
+  dj() { this.note(420, 'sine', .05, .14, 0, 760, false); this.noise(.12, 1800, .7, .12) },
   land() { this.noise(.06, 400, .8, .25) },
   bonk() { this.noise(.09, 700, 1.2, .5); this.note(170, 'triangle', .12, .18, 0, 110, false) },
   pop() { this.note(620, 'sine', .1, .14, 0, 220, false); this.noise(.05, 2600, 2, .15) },
@@ -890,6 +896,7 @@ function goto(i) {
 
 /* ================= physics ================= */
 const DT = 1 / 120, PW = 17, PH = 86;
+const DJ_K = .82, FLY_TIME = 2.5, FLY_UP = 170, FLY_RUN = 430;
 const RUN = 340, GLIDE_RUN = 390, ACC_G = 2800, ACC_A = 1650, FRIC = 3000, G = 2500, JUMP = 940, MAXF = 1150, GLIDE_F = 112, COYOTE = .1, BUFFER = .14;
 function overlap(s, x, y) { return x + PW > s.x && x - PW < s.x + s.w && y > s.y && y - PH < s.y + s.h }
 function updateMovers() {
@@ -913,7 +920,8 @@ function stepPlayer() {
   p.px = p.x; p.py = p.y;
   const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   if (p.knock > 0) p.knock -= DT;
-  const max = p.glide ? GLIDE_RUN : RUN;
+  const max = p.fly ? FLY_RUN : p.glide ? GLIDE_RUN : RUN;
+  if (p.snap > 0) p.snap = Math.max(0, p.snap - DT * 3); if (p.djT < 9) p.djT += DT; if (p.bumpT > 0) p.bumpT -= DT;
   if (p.knock > 0) { }
   else if (dir) {
     let sp = p.vx * dir; // speed along the pressed direction
@@ -929,15 +937,35 @@ function stepPlayer() {
   if (p.buffer > 0 && p.coyote > 0) {
     p.vy = -JUMP; p.buffer = 0; p.coyote = 0; p.on = false; p.ground = null; p.cut = false; p.spring = false;
     p.sq = .14; p.sqv = 0; dust(p.x, p.y, 5, 80); Snd.jump(); jumped = true;
+  } else if (p.buffer > 0 && !p.on && !p.dj && p.knock <= 0) {
+    // double jump: one per airtime, a crisp second impulse a little weaker than the first
+    p.vy = Math.min(p.vy, -JUMP * DJ_K); p.buffer = 0; p.dj = true; p.djT = 0; p.cut = false; p.spring = false; p.glide = false;
+    p.snap = 1; p.sq = .1; p.sqv = 0; Snd.dj();
+    emit({ k: 'puff', x: p.x, y: p.y - 6, life: .42, r: 10 }); if (!reduce) dust(p.x, p.y, 4, 60);
   }
   if (!inp.jump && p.vy < 0 && !p.cut && !p.spring) { p.vy *= .5; p.cut = true }
   if (p.vy > 0) p.spring = false;
-  p.vy += G * DT;
+  // fly: after the double jump, keep holding jump. Runs on stamina (~2.5 s); out of stamina falls back to the glide below.
+  const wasFly = p.fly;
+  p.fly = !p.on && p.dj && inp.jump && p.stam > 0 && p.knock <= 0 && p.djT > .14 && p.bumpT <= 0;
+  if (p.fly) {
+    p.stam = Math.max(0, p.stam - DT / FLY_TIME); p.cut = true;
+    // gentle thrust towards a slow climb; never above the top of the frame (HUD band kept clear)
+    const roof = cam.t + (W < 760 ? 130 : 110) / scale + PH;
+    const target = p.y < roof + 40 ? 0 : -FLY_UP;
+    p.vy = lerp(p.vy, target, clamp(DT * 5, 0, 1));
+    if (p.y < roof) { p.y = roof; p.vy = Math.max(p.vy, 0) }
+    if (!flown) { flown = true; once('fly1', 'Flying. The ring shows how much lift is left.', 3000, true) }
+    if (p.stam <= 0) once('flyout', 'Out of lift. Keep holding to glide down.', 2600, true);
+  } else {
+    p.vy += G * DT;
+  }
+  if (wasFly && !p.fly) p.vy = Math.max(p.vy, -60);
   // glide (hold jump while falling) + thermals
   const inTh = thermals.some(th => p.x > th.x && p.x < th.x + th.w && p.y > th.y && p.y - PH < th.y + th.h);
-  p.glide = !p.on && inp.jump && (p.vy > 0 || p.glide) && p.knock <= 0;
+  p.glide = !p.fly && !p.on && inp.jump && (p.vy > 0 || p.glide) && p.knock <= 0;
   if (p.glide) {
-    if (!glided) { glided = true; once('glide1', 'That\'s the cape. Keep holding to float.', 2800, true) }
+    if (!glided) { glided = true; once('glide1', 'Nice glide. Jump twice and hold, and the cape flies.', 3000, true) }
     if (inTh) p.vy = Math.max(p.vy - 3600 * DT, -420);
     else if (p.vy > GLIDE_F) p.vy = lerp(p.vy, GLIDE_F, clamp(DT * 14, 0, 1));
   } else if (inTh && !p.on) p.vy -= 900 * DT;
@@ -960,7 +988,7 @@ function stepPlayer() {
       continue;
     }
     if (p.vy >= 0 && p.py <= s.y + 1) { p.y = s.y; p.vy = 0; p.on = true; gr = s }
-    else if (p.vy < 0 && p.py - PH >= s.y + s.h - 2) { p.y = s.y + s.h + PH; p.vy = 40; if (s.type === 'crate') bonk(s) }
+    else if (p.vy < 0 && p.py - PH >= s.y + s.h - 2) { p.y = s.y + s.h + PH; p.vy = 40; if (p.fly) { p.bumpT = .35; p.fly = false } if (s.type === 'crate') bonk(s) }
   }
   if (p.vy >= 0) for (const r of ramps) {
     if (p.x < r.x1 || p.x > r.x2) continue;
@@ -968,7 +996,7 @@ function stepPlayer() {
     if (p.y >= ly - stick && p.py <= ly + 14) { p.y = ly; p.vy = 0; p.on = true; gr = r }
   }
   if (p.on) {
-    p.ground = gr; p.air = 0; p.glide = false;
+    p.ground = gr; p.air = 0; p.glide = false; p.fly = false; p.dj = false; p.stam = 1; p.bumpT = 0;
     if (gr.spring) { p.vy = -1320; p.on = false; p.spring = true; p.cut = false; gr.sq = 1; Snd.boing(); p.sq = .18; dust(p.x, p.y, 6, 120); once('spring', 'Striped awnings are springy.', 2400) }
     else {
       land(gr, vyIn);
@@ -983,7 +1011,9 @@ function stepPlayer() {
   // squash spring + run phase
   p.sqv += (-p.sq * 260 - p.sqv * 16) * DT; p.sq += p.sqv * DT;
   if (p.on) p.phase += Math.abs(p.vx) * DT * .034;
-  const rt = p.on ? p.vx / RUN * .07 : p.glide ? .05 * p.face : p.vy < 0 ? -.3 * clamp(-p.vy / JUMP, 0, 1) * p.face : .22 * clamp(p.vy / MAXF, 0, 1) * p.face;
+  if (p.fly && !reduce && Math.random() < .4) emit({ k: 'trail', x: p.x - p.face * 30 + (Math.random() - .5) * 6, y: p.y - 48 + (Math.random() - .5) * 8, vx: -p.vx * .1, vy: 6, life: .4, r: 2 + Math.random() * 1.6, drag: .94 });
+  p.ringA = lerp(p.ringA || 0, (p.fly || (p.dj && !p.on && p.stam < 1)) ? 1 : 0, clamp(DT * 8, 0, 1));
+  const rt = p.on ? p.vx / RUN * .07 : p.fly ? .12 * p.face * clamp(Math.abs(p.vx) / FLY_RUN, .3, 1) : p.glide ? .05 * p.face : p.vy < 0 ? -.3 * clamp(-p.vy / JUMP, 0, 1) * p.face : .22 * clamp(p.vy / MAXF, 0, 1) * p.face;
   p.rot = lerp(p.rot, rt, clamp(DT * 10, 0, 1));
   if (p.inv > 0) p.inv -= DT;
   // climb counter on the rock
@@ -991,7 +1021,7 @@ function stepPlayer() {
   if (p.x > 8780 && p.x < 8940 && !p.on) maxClimb = Math.max(maxClimb, clamp((GY - p.y) / (GY + 560), 0, 1) * .98);
 }
 function respawn(msg) {
-  const p = P; p.x = p.safeX; p.y = p.safeY - 2; p.ox = p.x; p.oy = p.y; p.vx = 0; p.vy = -300; p.inv = 1.2; p.on = false;
+  const p = P; p.x = p.safeX; p.y = p.safeY - 2; p.ox = p.x; p.oy = p.y; p.vx = 0; p.vy = -300; p.inv = 1.2; p.on = false; p.fly = false; p.dj = false; p.stam = 1;
   const lose = Math.min(3, sparkN); sparkN -= lose; say(msg + (lose ? ` (−${lose} sparks)` : ''), 3000, true);
 }
 function bonk(c) {
@@ -1072,14 +1102,15 @@ function stepWorld() {
 function hints() {
   const p = P;
   if (p.x > 1180) once('crate', 'See that crate up high? Jump into it from below to open a project.', 4000);
-  if (p.x > 1900 && !glided) once('gl', 'Tip: hold jump while falling and the cape glides.', 3800);
+  if (p.x > 760 && !flown) once('fly', isTouch ? 'Tap Jump twice, then hold it to fly.' : 'Jump twice, then hold <kbd>Space</kbd> to fly.', 4000);
+  if (p.x > 1900 && !flown) once('gl', isTouch ? 'Tip: tap Jump twice, then hold to fly.' : 'Tip: jump twice, then hold to fly.', 3800);
   if (p.x > 2940) once('lake', 'Lake ahead. Ride the boat, then hop onto the paper plane.', 3800);
   if (p.x > 8640) once('th', 'Warm air rises by the rock. Hold jump inside it to float straight up.', 4200);
   if (p.x > 9200 && p.y < -540) once('top', 'Made it. The mailbox is right ahead.', 3200, true);
   if (p.x > 9800 && p.y > 600) once('back', 'The mailbox is up top: take the stairs, or ride the warm air.', 3800);
   const moving = inp.left || inp.right || inp.jump;
   idleT = moving ? 0 : idleT + DT;
-  if (idleT > 9) { idleT = -24; const L = ['Keep running right, more worlds ahead.', isTouch ? 'Hold Jump in the air to glide.' : 'Hold <kbd>Space</kbd> in the air to glide.', isTouch ? 'Tap pause any time.' : '<kbd>Esc</kbd> pauses the run any time.']; say(L[idleN++ % 3], 3400) }
+  if (idleT > 9) { idleT = -24; const L = ['Keep running right, more worlds ahead.', isTouch ? 'Tap Jump twice, then hold to fly.' : 'Jump twice, then hold <kbd>Space</kbd> to fly.', isTouch ? 'Tap pause any time.' : '<kbd>Esc</kbd> pauses the run any time.']; say(L[idleN++ % 3], 3400) }
 }
 let idleN = 0;
 function stepCam() {
@@ -1681,11 +1712,21 @@ function drawHero() {
     const src = FLY || (ok(IM.fly) ? IM.fly : null); if (!src) return;
     const k = 158 / 828;
     ctx.save(); ctx.translate(x, y - 50); ctx.rotate(p.rot);
-    waveDraw(src, k, 470, 215, u => sstep(.56, 0, u), (p.glide ? 6 : 3.5) * (reduce ? .35 : 1), T * (p.glide ? 13 : 10), p.face < 0);
+    // cape: streams hard while flying, snaps on the double jump; calmer with reduced motion
+    const amp = (p.fly ? 8.5 : p.glide ? 6 : 3.5) + (p.snap || 0) * 7, spd = p.fly ? 17 : p.glide ? 13 : 10;
+    waveDraw(src, k, 470, 215, u => sstep(.56, 0, u), amp * (reduce ? .35 : 1), T * (reduce ? spd * .6 : spd), p.face < 0);
     ctx.restore();
     if (p.glide && !reduce && Math.random() < .5) emit({ k: 'tw', x: x - p.face * 50 + (Math.random() - .5) * 20, y: y - 50 + (Math.random() - .5) * 30, vx: -p.face * 60, vy: 20, life: .5, r: 2, drag: .95 });
   }
   ctx.globalAlpha = 1;
+  // stamina: a thin arc around Justin, only while flight is in play
+  if (!title && p.ringA > .02) {
+    const cx = x, cy = y - 50, R = 64, s = clamp(p.stam, 0, 1), low = s < .25;
+    ctx.save(); ctx.globalAlpha = p.ringA; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,250,242,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    if (s > 0) { ctx.strokeStyle = low ? '#ff8a5c' : '#ffd36e'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + s * TAU); ctx.stroke() }
+    ctx.restore();
+  }
   if (sayOn && !title) placeSay((x - camL) * scale, (y - PH - 22 - camT) * scale);
 }
 function groundBelow(x, y) {
@@ -1701,6 +1742,8 @@ function drawParticles() {
     else if (q.k === 'conf') { ctx.globalAlpha = Math.min(1, a * 2); ctx.fillStyle = q.c; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillRect(-q.r, -q.r * .5, q.r * 2, q.r); ctx.restore() }
     else if (q.k === 'tw') { ctx.globalAlpha = a; ctx.fillStyle = '#fff1b8'; star(q.x, q.y, q.r * 2.4) }
     else if (q.k === 'ring') { ctx.globalAlpha = a; ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 3 * a; ctx.beginPath(); ctx.arc(q.x, q.y, 8 + q.age * 90, 0, TAU); ctx.stroke() }
+    else if (q.k === 'puff') { const u = q.age / q.life; ctx.globalAlpha = .75 * (1 - u); ctx.strokeStyle = '#fff6e2'; ctx.lineWidth = 3.5 * (1 - u) + .5; ctx.beginPath(); ctx.ellipse(q.x, q.y, 14 + u * 46, 4 + u * 11, 0, 0, TAU); ctx.stroke() }
+    else if (q.k === 'trail') { const g = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .14 * a; ctx.fillStyle = '#ffc861'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1.6 + q.age * 2), 0, TAU); ctx.fill(); ctx.globalAlpha = .55 * a * a; ctx.fillStyle = '#fff4d0'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * .35, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = g }
     else if (q.k === 'spk') { ctx.globalAlpha = a; ctx.drawImage(SPARK, q.x - 16, q.y - 16, 32, 32) }
     else if (q.k === 'drop') { ctx.globalAlpha = a; ctx.fillStyle = '#bfeaf2'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill() }
     else if (q.k === 'wisp') { ctx.globalAlpha = .35 * Math.min(1, a * 3); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q.x + Math.sin(q.age * 3 + q.ph) * 12, q.y, q.r, 0, TAU); ctx.fill() }
@@ -1792,7 +1835,7 @@ function frame(now) {
     acc += dt; let n = 0;
     while (acc >= DT && n < 14) { stepWorld(); acc -= DT; n++ }
     alpha = acc / DT;
-    if (state === 'play') { updHud(); Snd.setWind(P.glide ? .09 : 0) }
+    if (state === 'play') { updHud(); Snd.setWind(P.fly ? .13 : P.glide ? .09 : 0) }
   }
   // behind an open dialog the world is frozen: paint it once, then let the GPU rest
   if (state !== 'dialog' || !still) { render(); still = state === 'dialog' }
@@ -1813,7 +1856,7 @@ booted = true; resize(); resetRun(); resize(); setStartLabel();
 requestAnimationFrame(t => { last = t; frame(t) });
 
 window.__run = {
-  goto, start, openCard, openContact: () => openContact(true), get state() { return state }, get player() { return { x: P.x, y: P.y, vx: P.vx, vy: P.vy, on: P.on, glide: P.glide } },
+  goto, start, openCard, openContact: () => openContact(true), get state() { return state }, get player() { return { x: P.x, y: P.y, vx: P.vx, vy: P.vy, on: P.on, glide: P.glide, fly: P.fly, dj: P.dj, stam: P.stam } }, get cam() { return { t: camT, h: viewH, w: viewW, l: camL } },
   get stats() { return { sparks: sparkN, worlds: found.filter(Boolean).length, books: booksSeen.size, climb: maxClimb } },
   place: (x, y) => { Object.assign(P, { x, y, ox: x, oy: y, vx: 0, vy: 0, on: false }) },
   input: inp, close: closeDlg, bonk: i => bonk(crates.find(c => c.p === i)),
