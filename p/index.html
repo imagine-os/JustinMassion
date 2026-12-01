@@ -81,6 +81,13 @@ body:not(.s-playset) .live{opacity:0;pointer-events:none}
 .tag b{color:var(--ink);font-weight:600}
 .tag i{width:6px;height:6px;border-radius:50%;background:var(--c,#8ff0cf)}
 .exit3d,.take{display:none}
+/* museum captions on the players */
+.pcap{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;display:grid;gap:3px;padding:8px 13px 9px 11px;border-left:3px solid var(--c);background:rgba(244,234,214,.95);color:#2a2017;border-radius:2px 6px 6px 2px;box-shadow:0 12px 26px -12px rgba(0,0,0,.7);white-space:nowrap;pointer-events:none}
+.pcap b{font:italic 400 21px/1 var(--serif)}
+.pcap span{font:600 14px/1.15 var(--mono);letter-spacing:.04em;color:rgba(42,32,23,.62)}
+.pcap i{font:400 14px/1.3 var(--sans);font-style:normal}
+.pcap.on{animation:pcap .9s ease-out}
+@keyframes pcap{25%{box-shadow:0 0 0 3px var(--c),0 12px 26px -12px rgba(0,0,0,.7)}}
 
 /* ---------- in-world panels (CSS3D: real HTML placed in the hall) ---------- */
 .w{pointer-events:auto;-webkit-font-smoothing:antialiased;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -297,7 +304,7 @@ body:not(.s-playset) .live{opacity:0;pointer-events:none}
     <button class="read" id="readBtn" type="button" aria-haspopup="dialog">Read the program</button>
   </nav>
   <div class="top-r">
-    <span class="live" id="live" title="Simulated audience"><i></i><b id="nWatch">0</b> watching</span>
+    <span class="live" id="live" title="Simulated audience"><i></i><b id="nPlay">4</b> playing · <b id="nWatch">0</b> watching</span>
     <a class="contact" href="mailto:hello@justinmassion.com">Contact</a>
   </div>
 </header>
@@ -936,6 +943,7 @@ function drawPlayset(c, dt) {
     c.save(); c.translate(pixelPop.x, IH + 2 - h * .86 * up + bob); c.rotate(Math.sin(k * 3) * .06); c.drawImage(pixImg, -w / 2, 0, w, h);
     if (k > .45 && k < 2.6) { c.globalAlpha = smooth(.45, .7, k) * (1 - smooth(2.3, 2.6, k)); c.fillStyle = 'rgba(255,255,255,.96)'; c.beginPath(); c.roundRect(w * .2, -22, 58, 18, 9); c.fill(); c.beginPath(); c.moveTo(w * .2 + 12, -5); c.lineTo(w * .2 + 6, 2); c.lineTo(w * .2 + 20, -5); c.fill(); c.fillStyle = '#2c6b45'; c.font = '600 9px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('on my way!', w * .2 + 29, -13) }
     c.restore() } }
+  playersOnScreen(c, now);
   // snap rings + sparkles
   c.save(); c.globalCompositeOperation = 'lighter';
   for (let j = rings.length - 1; j >= 0; j--) { const r = rings[j], k = (now - r.t0) / .55; if (k > 1) { rings.splice(j, 1); continue } c.strokeStyle = `rgba(200,255,230,${(1 - k) * .9})`; c.lineWidth = 2 * (1 - k) + .4; c.beginPath(); c.arc(r.x, r.y, 6 + k * 30, 0, 7); c.stroke() }
@@ -964,6 +972,10 @@ function postScreen(c) {
    ================================================================ */
 const RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // lighting budget: sconce/spill/house point lights are replaced by emissive washes, the hemisphere and one bounce light
+// deeper, older velvet red for the seats
+seats.forEach(s => { s.col.setRGB(.2, .013, .02).offsetHSL(0, 0, (Math.random() - .5) * .02); velvet.setColorAt(s.i, s.col) }); velvet.instanceColor.needsUpdate = true;
+// cheap velvet: the physical sheen lobe is replaced by a rim term in the emissive (same read, a fraction of the cost)
+for (const [m, col, k] of [[M.velvet, [.55, .12, .1], .22], [M.curtain, [.5, .1, .1], .16]]) { m.sheen = 0; m.roughness = .82; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n float rimV = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);\n totalEmissiveRadiance += vec3(${col.join(',')}) * rimV * ${k};`) }; m.needsUpdate = true }
 sconceLights.forEach(L => scene.remove(L)); scene.remove(spill, house, screenLight);
 // the screen's spill: one wide soft spotlight instead of an area light (much cheaper per pixel)
 const screenSpot = new THREE.SpotLight(0xfff1e2, 0, 34, 1.1, 1, 1.15); screenSpot.position.set(0, SCREEN.y, SCREEN.z + .4); screenSpot.target.position.set(0, .6, -1); scene.add(screenSpot, screenSpot.target);
@@ -1056,7 +1068,7 @@ mk(BX(1.38, 1.02, .03), MX.wood, board, 0, 0, -.02);
 mk(new THREE.PlaneGeometry(1.3, .953), MX.cream, board, 0, 0, -.004);
 const chartAnchor = new THREE.Object3D(); chartAnchor.position.z = .002; board.add(chartAnchor);
 const chartEl = h('div', 'w-chart', `<h3>Choose your <em>seat</em></h3><p>Screen 1 · tonight · open seats in red</p><svg viewBox="0 0 360 236" aria-label="Seating chart, screen at the top"></svg><div class="lg"><span><i style="background:#a3242d"></i>Open</span><span><i style="background:rgba(42,32,23,.2)"></i>Taken</span><span><i style="background:#f0894a"></i>Yours</span></div>`);
-const chartPanel = panel(chartEl, 900, 1.3, chartAnchor, () => PROGRAM[scrI].id === 'playset' && !sitting());
+const chartPanel = panel(chartEl, 900, 1.3, chartAnchor, () => PROGRAM[scrI].id === 'playset' && !sitting() && !!tour && tour.mode === 'chart');
 const svg = chartEl.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
 const mapX = k => 180 + (k < 8 ? -(13 + (7 - k) * 17) : 13 + (k - 8) * 17), mapY = (r, k) => 58 + r * 17 - Math.pow((mapX(k) - 180) / 133, 2) * 5;
 svg.innerHTML = `<path d="M60 22 Q180 8 300 22" stroke="#a8401f" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="180" y="38" text-anchor="middle" class="scr">SCREEN</text>`;
@@ -1245,6 +1257,9 @@ const standSpot = new THREE.SpotLight(0xffd6a6, 0, 8, .6, .75, 1.6); scene.add(s
 const poolTex = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,120,.55)'); g.addColorStop(1, 'rgba(255,150,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128) });
 const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(.6, .45, .32) });
 function spotFor(g, from, to, angle = .6, I = 24) { const s = { position: g.localToWorld(from.clone()), target: g.localToWorld(to.clone()), angle, I, userData: { I } }; const p = new THREE.Mesh(blobGeo, poolMat); p.position.set(s.target.x, floorAt(s.target.z) + .008, s.target.z); p.scale.set(2.2, 1, 2.2); p.renderOrder = 2; scene.add(p); s.pool = p; return s }
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0), hiddenSeats = new Set();
+function hideSeats(list, on) { for (const s of list) { if (on === hiddenSeats.has(s.i)) continue; if (on) { hiddenSeats.add(s.i); velvet.setMatrixAt(s.i, ZERO); frames.setMatrixAt(s.i, ZERO); seatBlobs.setMatrixAt(s.i, ZERO); seatLights.setMatrixAt(s.i, ZERO) } else { hiddenSeats.delete(s.i); tmpQ.setFromAxisAngle(Y, s.yaw); tmpM.compose(tmpV.set(s.x, s.y, s.z), tmpQ, tmpS.set(1, 1, 1)); velvet.setMatrixAt(s.i, tmpM); frames.setMatrixAt(s.i, tmpM); seatLights.setMatrixAt(s.i, new THREE.Matrix4().makeTranslation(...local(s, -.3, .6, -.27).toArray())); tmpM.compose(tmpV.set(s.x, s.y + .006, s.z + .05), tmpQ, tmpS.set(.78, 1, .72)); seatBlobs.setMatrixAt(s.i, tmpM); tmpS.set(1, 1, 1) } } for (const m of [velvet, frames, seatBlobs, seatLights]) m.instanceMatrix.needsUpdate = true }
+const arcadeSeats = seats.filter(s => s.r <= 4 && s.k >= 12);
 function stillClick(id, obj, j) { clickable(obj, () => { const P = PROGRAM.find(p => p.id === id); P.pin = j; markStills(id); tick(1.3, .08); if (PROGRAM[scrI].id !== id) go(id) }, 'still') }
 function station(g, pos, look, fovH) { return { pos: g.localToWorld(pos.clone()), look: g.localToWorld(look.clone()), fovH } }
 function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRAM.find(p => p.id === id), cur = stillIndex(P)[0]; s.frames.forEach((f, j) => { if (f) f.material = (j === cur && P.pin != null) ? MX.plate : MX.brass }) }
@@ -1294,20 +1309,20 @@ function markStills(id) { const s = stands[id]; if (!s) return; const P = PROGRA
   mk(RB(1.62, .035, .98, .012), MX.wood, T, 0, 0, 0); mk(RB(1.62, .03, .03, .01), MX.brass, T, 0, .03, .49);
   const bpMat = new THREE.MeshStandardMaterial({ map: cropTex('playset-blueprint.jpg', 1.61), roughness: .85 });
   const bp = mk(new THREE.PlaneGeometry(.98, .61).rotateX(-Math.PI / 2), bpMat, T, -.27, .019, -.02);
-  const pl = plaque('arcade', T, V(.53, .023, .0), new THREE.Euler(-Math.PI / 2, 0, 0), .5, .46);
+  const pl = plaque('arcade', T, V(.52, .023, .0), new THREE.Euler(-Math.PI / 2, 0, 0), .58, .5); pl.ownMat = new THREE.MeshStandardMaterial({ color: 0xcaa266, roughness: .95, metalness: .35, roughnessMap: brushed });
   // brass task lamp clamped to the back edge
   const lb = V(.68, 1.22, -.4); mk(new THREE.CylinderGeometry(.06, .07, .03, 24), MX.brass, g, lb.x, lb.y, lb.z);
   const j1 = V(.62, 1.72, -.22), j2 = V(.36, 1.86, .06); rod(g, lb, j1, .011, MX.brass); rod(g, j1, j2, .011, MX.brass);
   const shade = mk(new THREE.ConeGeometry(.085, .13, 24, 1, true), MX.brass, g, j2.x, j2.y - .03, j2.z); shade.material = MX.brass; shade.rotation.z = .5;
   mk(new THREE.CircleGeometry(.07, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3, 1.8), fog: false }), g, j2.x - .02, j2.y - .09, j2.z);
-  const lampSpot = spotFor(g, V(j2.x, j2.y - .08, j2.z), V(-.1, 1.0, -.02), .75, 5);
+  const lampSpot = spotFor(g, V(j2.x, j2.y - .08, j2.z), V(-.45, .98, -.05), .62, 2.4); lampSpot.penumbra = 1;
   // cork board on the side wall with the agents still pinned to it
   const cb = new THREE.Group(); cb.position.set(0, 1.8, -.93); g.add(cb);
   mk(RB(1.08, .72, .03, .012), new THREE.MeshStandardMaterial({ color: 0x8c6a46, roughness: 1 }), cb); mk(RB(1.14, .78, .02, .01), MX.wood, cb, 0, 0, -.012);
   mk(new THREE.PlaneGeometry(.9, .56), new THREE.MeshStandardMaterial({ map: cropTex('playset-agents.jpg', .9 / .56), roughness: .8 }), cb, 0, 0, .018).rotation.z = -.025;
   for (const [px, py] of [[-.43, .26], [.43, .26], [-.43, -.26], [.43, -.26]]) mk(new THREE.SphereGeometry(.014, 10, 8), MX.brass, cb, px, py, .03);
   stillClick('arcade', bp, 0); stillClick('arcade', cb, 1);
-  stands.arcade = { g, plq: pl, frames: [], spot: lampSpot, station: station(g, V(.28, 1.95, 1.5), V(.05, 1.06, -.15), 60) };
+  stands.arcade = { g, plq: pl, frames: [], spot: lampSpot, station: station(g, V(.32, 2.05, 1.38), V(.12, 1.04, -.12), 60) };
 }
 // Systems — left wall: a triptych of tall backlit panels with picture lights, one shared wall plate
 {
@@ -1326,7 +1341,7 @@ function plaqueShot(a, dist = 1.75) { const p = a.getWorldPosition(new THREE.Vec
 const carpetTex = canvasTex(256, 256, (x, w, hh) => { x.fillStyle = '#2c1311'; x.fillRect(0, 0, w, hh);
   for (let k = 0; k < 5000; k++) { x.fillStyle = `rgba(${Math.random() < .5 ? '10,3,2' : '70,30,20'},${Math.random() * .25})`; x.fillRect(Math.random() * w, Math.random() * hh, 1, 1) }
   x.lineWidth = 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const cx = 64 + i * 128, cy = 64 + j * 128; x.strokeStyle = 'rgba(150,80,40,.2)'; x.beginPath(); x.moveTo(cx, cy - 46); x.lineTo(cx + 46, cy); x.lineTo(cx, cy + 46); x.lineTo(cx - 46, cy); x.closePath(); x.stroke(); x.fillStyle = 'rgba(170,95,45,.16)'; x.beginPath(); x.arc(cx, cy, 9, 0, 7); x.fill() } });
-room.traverse(o => { if (o.isMesh && o.material === M.carpet) { const p = o.geometry.parameters || {}, t = carpetTex.clone(); t.needsUpdate = true; t.repeat.set((p.width || 1) / 1.2, (p.depth || 1) / 1.2); o.material = M.carpet.clone(); o.material.map = t; o.material.color.setRGB(1, 1, 1) } });
+room.traverse(o => { if (o.isMesh && o.material === M.carpet) { const p = o.geometry.parameters || {}, t = carpetTex.clone(); t.needsUpdate = true; t.anisotropy = 2; t.repeat.set((p.width || 1) / 1.2, (p.depth || 1) / 1.2); o.material = M.carpet.clone(); o.material.map = t; o.material.color.setRGB(1, 1, 1) } });
 // a soft shadow under every seat, the easel and the booth
 const seatBlobs = new THREE.InstancedMesh(blobGeo, Object.assign(blobMat.clone(), { opacity: .55 }), seats.length);
 seats.forEach(s => { tmpQ.setFromAxisAngle(Y, s.yaw); seatBlobs.setMatrixAt(s.i, tmpM.compose(tmpV.set(s.x, s.y + .006, s.z + .05), tmpQ, tmpS.set(.78, 1, .72))) }); tmpS.set(1, 1, 1); seatBlobs.renderOrder = 1; scene.add(seatBlobs);
@@ -1345,6 +1360,181 @@ for (const [x, y, z, ry, fy] of [[7.24, 2.42, -9.4, -Math.PI / 2, 0], [-7.24, ro
 }
 // the screen's light bouncing warmly onto the front rows
 const bounce = new THREE.PointLight(0xffc49a, 7, 12, 2); bounce.position.set(0, 1.3, -10.2); scene.add(bounce);
+
+/* ---------------- Playset Cinema: four audience players with real devices, a scripted session, threads to the screen ---------------- */
+const PAL = { coral: '#e9845a', teal: '#5fc4b0', gold: '#e3b55a', lilac: '#a99be0' };
+const LOOP = 16;
+const pickSeat = (r, k) => seats.filter(s => s.taken && !s.bot.device).sort((a, b) => (Math.abs(a.r - r) * 3 + Math.abs(a.k - k)) - (Math.abs(b.r - r) * 3 + Math.abs(b.k - k)))[0];
+const PLAYERS = [
+  { name: 'Maya', dev: 'phone', col: PAL.coral, verb: 'is placing arch pieces', at: [2, 5] },
+  { name: 'Theo', dev: 'handheld', col: PAL.teal, verb: 'is steering the paper boat', at: [4, 11] },
+  { name: 'Ines', dev: 'laptop', col: PAL.gold, verb: 'is lighting the arch', at: [1, 10] },
+  { name: 'Kofi', dev: 'tablet', col: PAL.lilac, verb: 'is drawing in the sky', at: [6, 3] },
+];
+const used = new Set();
+PLAYERS.forEach(p => { let s = pickSeat(...p.at); while (used.has(s)) s = seats.filter(q => q.taken && !q.bot.device && !used.has(q))[0]; used.add(s); p.seat = s; s.bot.name = p.name; s.bot.player = p; p.label = `${LET[s.r]}${s.k + 1}`; p.c3 = new THREE.Color(p.col) });
+const devName = { phone: 'phone', handheld: 'handheld', laptop: 'laptop', tablet: 'tablet' };
+// device bodies
+const devBody = new THREE.MeshStandardMaterial({ color: 0x1c1b1f, roughness: .35, metalness: .4, envMap: envTex, envMapIntensity: .4 });
+const devTrim = new THREE.MeshStandardMaterial({ color: 0x3a3940, roughness: .4, metalness: .6, envMap: envTex, envMapIntensity: .4 });
+function screenCanvas(w, hh) { const c = document.createElement('canvas'); c.width = w; c.height = hh; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, x: c.getContext('2d'), t } }
+PLAYERS.forEach(p => {
+  const s = p.seat, g = new THREE.Group(); g.position.set(s.x, s.y, s.z); g.rotation.y = s.yaw; scene.add(g); p.g = g;
+  const hold = new THREE.Group(); g.add(hold); p.hold = hold; hold.scale.setScalar(1.25); p.sideX = .09;
+  let sw, sh, cw, ch;
+  if (p.dev === 'phone') { hold.position.set(.04, 1.02, -.13); hold.rotation.x = -.62; mk(RB(.074, .152, .009, .006), devBody, hold); [sw, sh, cw, ch] = [.066, .138, 256, 512] }
+  if (p.dev === 'tablet') { hold.position.set(0, .93, -.17); hold.rotation.x = -.85; mk(RB(.21, .15, .008, .008), devBody, hold); [sw, sh, cw, ch] = [.192, .132, 384, 264] }
+  if (p.dev === 'handheld') {
+    hold.position.set(0, .96, -.16); hold.rotation.x = -.75;
+    mk(RB(.12, .068, .022, .01), devBody, hold); for (const x of [-.072, .072]) mk(RB(.05, .074, .026, .02), devBody, hold, x, -.004, -.002);
+    mk(BX(.024, .008, .006), devTrim, hold, -.074, .006, .013); mk(BX(.008, .024, .006), devTrim, hold, -.074, .006, .013);
+    for (const [bx, by] of [[.068, .016], [.08, .004], [.068, -.008], [.056, .004]]) mk(new THREE.CylinderGeometry(.0045, .0045, .006, 12).rotateX(Math.PI / 2), devTrim, hold, bx, by, .013);
+    const stick = mk(new THREE.CylinderGeometry(.007, .007, .007, 14).rotateX(Math.PI / 2), devTrim, hold, -.074, -.022, .014); p.stick = stick;
+    [sw, sh, cw, ch] = [.074, .046, 256, 160];
+  }
+  if (p.dev === 'laptop') {
+    hold.position.set(0, .73, -.2); mk(RB(.29, .012, .2, .004), devTrim, hold);
+    const lidP = new THREE.Group(); lidP.position.set(0, .006, -.1); lidP.rotation.x = -.3; hold.add(lidP); mk(RB(.29, .19, .008, .004), devTrim, lidP, 0, .095, 0);
+    p.scr = screenCanvas(512, 320); const m = mk(new THREE.PlaneGeometry(.268, .168), new THREE.MeshBasicMaterial({ map: p.scr.t, fog: false, color: new THREE.Color(1.35, 1.35, 1.35) }), lidP, 0, .095, .0045); p.scrMesh = m;
+  } else { p.scr = screenCanvas(cw, ch); p.scrMesh = mk(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: p.scr.t, fog: false, color: new THREE.Color().setScalar(p.dev === 'tablet' ? .8 : 1.3) }), hold, 0, p.dev === 'handheld' ? .004 : 0, p.dev === 'handheld' ? .0115 : .0052) }
+  // the screen's light on the player's face and hands
+  p.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: new THREE.Color(p.col).multiplyScalar(.5), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: .5 }));
+  p.glow.scale.setScalar(.5); p.glow.position.copy(local(s, 0, 1.08, -.06)); scene.add(p.glow);
+  // a generous invisible hit volume so the player is easy to click
+  const hit = mk(new THREE.BoxGeometry(.6, 1.0, .7), new THREE.MeshBasicMaterial({ visible: false }), g, 0, .9, 0);
+  clickable(hit, () => focusPlayer(p), p.name);
+  hold.position.x += p.sideX;
+  p.devPos = () => p.scrMesh.getWorldPosition(new THREE.Vector3());
+  p.pulse = -9;
+});
+// museum-style captions (flat, projected above each player)
+const capHost = $('tags');
+PLAYERS.forEach(p => { const el = document.createElement('div'); el.className = 'pcap'; el.style.setProperty('--c', p.col); el.innerHTML = `<b>${p.name}</b><span>${p.label} · ${devName[p.dev]}</span><i>${p.verb}</i>`; capHost.appendChild(el); p.cap = el });
+
+/* the scripted session: what each player does, on a 16 s loop */
+const sess = { t: 0, last: -1, lastDev: 0 };
+const art2world = (x, y) => { const t = screenTime, z = 1.07 + .035 * Math.sin(t * .09), px = Math.sin(t * .061) * .018 * SW, py = Math.cos(t * .047) * .014 * SH;
+  const X = (x * S - SW / 2) * z + SW / 2 + px, Yc = (y * S - SH / 2) * z + SH / 2 + py, u = clamp(X / SW, 0, 1), v = 1 - clamp(Yc / SH, 0, 1), wx = (u - .5) * SCREEN.w;
+  return new THREE.Vector3(wx, SCREEN.y + (v - .5) * SCREEN.h, SCREEN.z + Math.pow(wx / (SCREEN.w / 2), 2) * .55 + .06) };
+function thread(p, to, onHit) {
+  const from = p.devPos(), mid = from.clone().lerp(to, .5); mid.y += 1.4 + from.distanceTo(to) * .08;
+  const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, .012, 6, false), beamMatFor(p.col)); const head = new THREE.Sprite(headMat(p.col)); head.scale.setScalar(.32);
+  mesh.renderOrder = head.renderOrder = 4; scene.add(mesh, head); beams.push({ mesh, head, curve, t0: clock, dur: 1.15, onHit, hit: false });
+  p.pulse = clock; p.cap.classList.remove('on'); void p.cap.offsetWidth; p.cap.classList.add('on');
+}
+const screenFx = { light: { col: PAL.gold, t0: -99 }, draw: { t0: -99, shape: 0 }, boat: { x: 200, vx: 0, dir: 1, t0: -99 }, tags: {} };
+const P_MAYA = PLAYERS[0], P_THEO = PLAYERS[1], P_INES = PLAYERS[2], P_KOFI = PLAYERS[3];
+const LIGHTS = [PAL.gold, '#f2d6a0', '#9fd8e6', '#e9a0b4', '#b8e6a0'];
+function sessionEvent(name, i) {
+  if (name === 'maya') { const slot = nextSlot(); if (slot < 0) return; const sl = SLOTS[slot]; thread(P_MAYA, art2world(sl.cx, sl.cy), () => { spawnPiece(slot, sl.cx / IW, 'rgba(233,132,90,.95)'); screenFx.tags.maya = { x: sl.cx, y: sl.cy - 16, t0: clock }; state.progress = Math.min(NEED, state.progress + 1); updateProgress(); if (state.progress >= NEED) setTimeout(complete, 1100) }) }
+  if (name === 'ines') { const col = LIGHTS[i % LIGHTS.length]; thread(P_INES, art2world(AC.x, 150), () => { screenFx.light = { col, t0: clock }; lightT = clock; screenFx.tags.ines = { x: AC.x + 62, y: 118, t0: clock } }) }
+  if (name === 'kofi') { thread(P_KOFI, art2world(572, 64), () => { screenFx.draw = { t0: clock - .1, shape: i % 2 }; screenFx.tags.kofi = { x: 572, y: 28, t0: clock } }) }
+  if (name === 'theo') { screenFx.boat.dir = [1, -1, 1, -1][i % 4]; thread(P_THEO, art2world(screenFx.boat.x, 252), () => { screenFx.tags.theo = { x: screenFx.boat.x, y: 232, t0: clock } }) }
+}
+const SCRIPT = [[.8, 'theo', 0], [1.4, 'maya', 0], [3.0, 'ines', 0], [4.8, 'theo', 1], [5.4, 'maya', 1], [6.2, 'kofi', 0], [8.8, 'theo', 2], [9.4, 'maya', 2], [11.0, 'ines', 1], [12.8, 'theo', 3], [13.4, 'maya', 3], [14.0, 'kofi', 1]];
+let loopN = 0;
+function playersFrame(now, raw) {
+  const on = PROGRAM[scrI].id === 'playset' && state.mode !== 'intro';
+  PLAYERS.forEach(p => { p.g.visible = true; p.glow.visible = true });
+  if (!on) { PLAYERS.forEach(p => p.cap.style.opacity = 0); return }
+  const prev = sess.t; sess.t = (sess.t + raw) % LOOP; if (sess.t < prev) loopN++;
+  for (const [t, n, i] of SCRIPT) if ((prev < t && sess.t >= t) || (sess.t < prev && (t > prev || t <= sess.t))) sessionEvent(n, i + loopN * 4);
+  // the boat glides with Theo's d-pad
+  const b = screenFx.boat; b.vx = lerp(b.vx, b.dir * 38, 1 - Math.pow(.2, raw)); b.x = clamp(b.x + b.vx * raw, 70, 590); if (b.x <= 70 || b.x >= 590) b.dir *= -1;
+  if (P_THEO.stick) P_THEO.stick.position.x = -.074 + b.dir * .004;
+  // device glow follows each player's activity
+  PLAYERS.forEach(p => { const k = Math.max(0, 1 - (clock - p.pulse) / 1.2); p.glow.material.opacity = .32 + .45 * k; p.glow.scale.setScalar(.42 + .18 * k) });
+  if (now - sess.lastDev > 60) { sess.lastDev = now; drawDevices() }
+  // captions: the featured player always, others when they act or when we're wide
+  const r = stage.getBoundingClientRect(), W = vw(), Hh = vh(), feat = tour && tour.p;
+  PLAYERS.forEach(p => {
+    tmpP.copy(local(p.seat, 0, 1.62, .1)).project(camera);
+    const act = clock - p.pulse < 3, wide = tour && tour.mode === 'wide' && !portrait(), show = !book.visible && tmpP.z < 1 && Math.abs(tmpP.x) < .95 && tmpP.y < .9 && tmpP.y > -.85 && (feat === p || wide || act) && !(sitting() && !act) && !(tour && tour.mode === 'chart');
+    p.cap.style.opacity = show ? 1 : 0; if (!show) return;
+    p.cap.style.transform = `translate(${r.left + clamp((tmpP.x + 1) / 2 * W, 110, W - 110)}px,${r.top + Math.max(150, (1 - tmpP.y) / 2 * Hh)}px) translate(-50%,-100%)`;
+    p.cap.classList.toggle('feat', feat === p);
+  });
+}
+// the big screen: results of each player's input, with a small name tag in their colour
+function playersOnScreen(c, now) {
+  if (!PLAYERS.length) return;
+  const L = screenFx.light, lk = clamp(1 - (now - L.t0) / 9, 0, 1);
+  if (lk > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(AC.x, 170, 4, AC.x, 170, 120); const col = new THREE.Color(L.col); g.addColorStop(0, `rgba(${col.r * 255 | 0},${col.g * 255 | 0},${col.b * 255 | 0},${.38 * lk})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(AC.x - 130, 40, 260, 260); c.restore() }
+  const D = screenFx.draw, dk = (now - D.t0) / 3, fade = clamp(1 - (now - D.t0 - 5) / 2.5, 0, 1);
+  if (dk > 0 && fade > 0) { c.save(); c.strokeStyle = P_KOFI.col; c.globalAlpha = fade; c.lineWidth = 2.4; c.lineCap = c.lineJoin = 'round'; c.shadowColor = P_KOFI.col; c.shadowBlur = 6; c.beginPath(); kofiPath(c, 572, 66, 22, D.shape, clamp(dk, 0, 1)); c.stroke(); c.restore() }
+  // Theo's paper boat on the table edge
+  const bx = screenFx.boat.x, by = 252 + Math.sin(now * 2.2) * 1.5; c.save(); c.translate(bx, by); c.scale(screenFx.boat.vx < 0 ? -1 : 1, 1);
+  c.fillStyle = '#fbf6ec'; c.strokeStyle = 'rgba(60,40,20,.55)'; c.lineWidth = .8; c.beginPath(); c.moveTo(-16, 0); c.lineTo(16, 0); c.lineTo(11, 7); c.lineTo(-11, 7); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-2, 0); c.lineTo(3, -16); c.lineTo(10, 0); c.closePath(); c.fillStyle = '#f2e7d3'; c.fill(); c.stroke(); c.restore();
+  // name tags
+  const tag = (p, x, y, t0) => { const k = clamp((now - t0) / .35, 0, 1), pu = Math.max(0, 1 - (now - p.pulse) / .8); c.save(); c.globalAlpha = .92 * Math.min(1, k + .15); c.translate(x, y); c.scale(1 + pu * .25, 1 + pu * .25); c.font = '600 8px Inter, sans-serif'; const w = c.measureText(p.name).width + 14; c.fillStyle = p.col; c.beginPath(); c.roundRect(-w / 2, -6.5, w, 13, 6.5); c.fill(); c.fillStyle = '#1b120d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.name, 0, .5); c.restore() };
+  const T = screenFx.tags; tag(P_THEO, bx, 232, T.theo ? T.theo.t0 : 0);
+  if (T.maya) tag(P_MAYA, T.maya.x, T.maya.y, T.maya.t0); if (T.ines && lk > 0) tag(P_INES, T.ines.x, T.ines.y, T.ines.t0); if (T.kofi && fade > 0) tag(P_KOFI, T.kofi.x, T.kofi.y, T.kofi.t0);
+}
+function kofiPath(c, cx, cy, r, shape, k) {
+  const N = 60, n = Math.max(2, Math.round(N * k));
+  for (let i = 0; i < n; i++) { const a = i / (N - 1) * Math.PI * 2; let x, y;
+    if (shape === 0) { const rr = r * (i % 12 < 6 ? 1 : .45) ; const st = Math.floor(i / 6), sa = st * Math.PI / 5 - Math.PI / 2, f = (i % 6) / 6, rr0 = st % 2 ? r * .45 : r, rr1 = st % 2 ? r : r * .45, a1 = sa + Math.PI / 5; x = cx + lerp(Math.cos(sa) * rr0, Math.cos(a1) * rr1, f); y = cy + lerp(Math.sin(sa) * rr0, Math.sin(a1) * rr1, f); void rr }
+    else { const t = a; x = cx + r * 16 / 17 * Math.pow(Math.sin(t), 3); y = cy - r / 17 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) }
+    i ? c.lineTo(x, y) : c.moveTo(x, y) }
+}
+// device screens: each runs its own controller UI, redrawn ~16 fps
+function drawDevices() {
+  const t = sess.t;
+  { // Maya's phone: drag a piece from the tray onto the grid, tap to place
+    const { x, c } = P_MAYA.scr, W = c.width, H = c.height, ph = (t - 1.4 + LOOP) % 4 / 4;
+    x.fillStyle = '#16131a'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(233,132,90,.95)'; x.font = '600 20px Inter, sans-serif'; x.fillText('Place a piece', 24, 50); x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '500 13px Inter, sans-serif'; x.fillText(`Arch ${state.progress} / ${NEED}`, 24, 74);
+    const gx = 28, gy = 110, cs = 50; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const filled = (i * 4 + j) < state.progress; x.fillStyle = filled ? 'rgba(233,132,90,.85)' : 'rgba(255,255,255,.07)'; x.beginPath(); x.roundRect(gx + j * cs, gy + i * cs, cs - 8, cs - 8, 8); x.fill() }
+    const tgt = state.progress % 16, tx = gx + (tgt % 4) * cs + 21, ty = gy + Math.floor(tgt / 4) * cs + 21, sx = W / 2, sy = H - 70, e = ease(clamp(ph / .7, 0, 1)), fx = lerp(sx, tx, e), fy = lerp(sy, ty, e);
+    x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(0, H - 120, W, 120); x.fillStyle = 'rgba(143,240,207,.9)'; x.beginPath(); x.roundRect(fx - 20, fy - 14, 40, 28, 6); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3; x.beginPath(); x.arc(fx + 14, fy + 18, ph > .7 && ph < .85 ? 16 : 11, 0, 7); x.stroke(); P_MAYA.scr.t.needsUpdate = true;
+  }
+  { // Theo's handheld: the boat on the water and the d-pad direction
+    const { x, c } = P_THEO.scr, W = c.width, H = c.height, b = screenFx.boat;
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d3b44'); g.addColorStop(1, '#0e1d22'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(95,196,176,.5)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); for (let X = 0; X <= W; X += 8) x.lineTo(X, 104 + i * 12 + Math.sin(X * .05 + t * 3 + i) * 3); x.stroke() }
+    const px2 = 20 + (b.x - 70) / 520 * (W - 40); x.save(); x.translate(px2, 96); x.scale(b.vx < 0 ? -1 : 1, 1); x.fillStyle = '#fbf6ec'; x.beginPath(); x.moveTo(-20, 0); x.lineTo(20, 0); x.lineTo(14, 9); x.lineTo(-14, 9); x.fill(); x.beginPath(); x.moveTo(-2, 0); x.lineTo(4, -20); x.lineTo(13, 0); x.fill(); x.restore();
+    x.fillStyle = 'rgba(95,196,176,.95)'; x.font = '600 15px Inter, sans-serif'; x.fillText(b.dir > 0 ? 'STEER  →' : '←  STEER', 14, 26); P_THEO.scr.t.needsUpdate = true;
+  }
+  { // Ines's laptop: a "Light it up" colour picker with a cursor
+    const { x, c } = P_INES.scr, W = c.width, H = c.height, cur = screenFx.light.col, idx = LIGHTS.indexOf(cur), nx = (idx + 1) % LIGHTS.length, ph = ((t - 3 + LOOP) % 8) / 8;
+    x.fillStyle = '#15171a'; x.fillRect(0, 0, W, H); x.fillStyle = '#e3b55a'; x.font = '600 28px Inter, sans-serif'; x.fillText('Light it up', 30, 56); x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '500 17px Inter, sans-serif'; x.fillText('Cue 3 · the arch', 30, 84);
+    LIGHTS.forEach((col, i) => { const cx = 62 + i * 92, cy = 170; x.fillStyle = col; x.beginPath(); x.arc(cx, cy, 30, 0, 7); x.fill(); if (i === idx) { x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, 38, 0, 7); x.stroke() } });
+    const tx = 62 + nx * 92, ty = 170, e = ease(clamp(ph / .85, 0, 1)), cx2 = lerp(62 + idx * 92 + 20, tx, e), cy2 = lerp(250, ty + 8, e);
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(cx2, cy2); x.lineTo(cx2 + 0, cy2 + 26); x.lineTo(cx2 + 7, cy2 + 19); x.lineTo(cx2 + 17, cy2 + 19); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(30, 250, W - 60, 40); x.fillStyle = cur; x.fillRect(30, 250, (W - 60) * .7, 40); P_INES.scr.t.needsUpdate = true;
+  }
+  { // Kofi's tablet: a cream drawing pad, the same stroke that appears on screen
+    const { x, c } = P_KOFI.scr, W = c.width, H = c.height, D = screenFx.draw, dk = clamp((clock - D.t0) / 3, 0, 1);
+    x.fillStyle = '#f3ead8'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(42,32,23,.5)'; x.font = '600 15px Inter, sans-serif'; x.fillText('Draw in the sky', 18, 28);
+    x.strokeStyle = P_KOFI.col; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); kofiPath(x, W / 2, H / 2 + 12, 80, D.shape, dk); x.stroke();
+    if (dk > 0 && dk < 1) { x.fillStyle = '#2a2017'; x.beginPath(); x.arc(W / 2 + 70, H / 2 + 50, 7, 0, 7); x.fill() } P_KOFI.scr.t.needsUpdate = true;
+  }
+}
+
+/* the camera tour for this screening: wide, past two or three players (device + screen), back wide */
+let tour = null;
+function otsShot(p) {
+  // over the shoulder, a little to the side: the device in the lower frame, the big screen above it
+  const s = p.seat, pos = local(s, .68, 1.5, .78), dev = p.devPos(), scr = V(s.x * .3, SCREEN.y - .5, SCREEN.z);
+  const dD = dev.clone().sub(pos).normalize(), dS = scr.clone().sub(pos).normalize(), dir = dD.multiplyScalar(1.45).add(dS).normalize();
+  return { pos, look: pos.clone().addScaledVector(dir, 6), fovH: portrait() ? 76 : 80 };
+}
+const TOUR = [null, P_MAYA, P_THEO, P_INES, null, P_KOFI, P_MAYA];
+function tourStart() { tour = { mode: 'wide', step: 0, t0: clock, p: null } }
+function tourStop() { tour = null }
+function tourFrame() {
+  if (!tour || fly || PROGRAM[scrI].id !== 'playset' || sitting() || tour.mode === 'chart' || state.mode === 'intro') return;
+  const hold = tour.mode === 'focus' ? 9 : tour.p ? 6.5 : 7;
+  if (clock - tour.t0 < hold) return;
+  tour.step = (tour.step + 1) % TOUR.length; const p = TOUR[tour.step];
+  tour.p = p; tour.mode = p ? 'player' : 'wide'; tour.t0 = clock + (RMo ? 0 : 2.4);
+  flyTo(p ? otsShot(p) : stationShot('playset'), 2.4, null, false);
+}
+function focusPlayer(p) { if (PROGRAM[scrI].id !== 'playset') go('playset', { noFly: true }); if (sitting()) standUp(); tour = { mode: 'focus', step: TOUR.indexOf(p), t0: clock + 1.6, p }; flyTo(otsShot(p), 1.6, () => { state.mode = 'wide'; state.flying = false }, false); tick(1.1, .08) }
+function chartView() { tour = { mode: 'chart', step: 0, t0: clock, p: null }; flyTo(ST.chart, 1.6, () => { state.mode = 'wide'; state.flying = false }, false) }
+clickable(EZ, () => chartView(), 'seating chart');
 
 /* ---------------- 9. the 3D printed program (pages flip in your hands) ---------------- */
 const book = new THREE.Group(); book.visible = false; scene.add(book);
@@ -1386,8 +1576,9 @@ function closeProgram() { book.visible = false; document.body.classList.remove('
 /* ---------------- camera stations: every screening has its own place ---------------- */
 const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fovH: 70 };
 const ST = {
-  playset: { pos: V(-6.5, 2.25, -10.55), look: V(1.0, 2.15, 2.6), fovH: 74 },
-  boxoffice: { pos: V(-3.95, y9 + 1.85, 2.5), look: V(-4.5, y9 + 1.9, 5.2), fovH: 64 },
+  playset: { pos: V(5.4, 7.1, 4.9), look: V(-1.3, 2.4, -10.5), fovH: 72 },
+  chart: { pos: V(-6.5, 2.25, -10.55), look: V(1.0, 2.15, 2.6), fovH: 74 },
+  boxoffice: { pos: V(-3.95, y9 + 1.9, 2.32), look: V(-4.5, y9 + 1.74, 5.2), fovH: 64 },
 };
 const portrait = () => vw() / vh() < .9;
 function stationShot(id) {
@@ -1434,7 +1625,7 @@ function choose(s) {
   if (PROGRAM[scrI].id !== 'playset') go('playset', { noFly: true });
   const prev = state.seat;
   if (prev) { velvet.setColorAt(prev.i, prev.col); dots[prev.i].classList.remove('sel') }
-  state.seat = s; state.sitPref = true; velvet.setColorAt(s.i, SEL); velvet.instanceColor.needsUpdate = true; dots[s.i].classList.add('sel'); dots[s.i].classList.remove('hov');
+  tour = null; state.seat = s; state.sitPref = true; velvet.setColorAt(s.i, SEL); velvet.instanceColor.needsUpdate = true; dots[s.i].classList.add('sel'); dots[s.i].classList.remove('hov');
   putBeacon(selB, s); putBeacon(hovB, null); rig.visible = false; tkA = null; lap.visible = false;
   setTicket(s); placeRig(s);
   state.mode = 'flying'; state.flying = true; tick(.8, .1);
@@ -1446,9 +1637,10 @@ function arrive() {
   if (P.id === 'playset' && state.seat && state.sitPref) {
     selB.visible = false; look.ty = look.tp = 0; rig.visible = true;
     if (state.entered) { state.mode = 'playing'; showLaptop() } else { state.mode = 'seated'; tkA = { t0: clock, out: null } }
-  } else state.mode = 'wide';
+  } else { state.mode = 'wide'; if (P.id === 'playset' && !tour) tourStart() }
 }
 function standUp() {
+  tour = null;
   state.sitPref = false; rig.visible = false; tkA = null; lap.visible = false; lapLight.intensity = 0;
   if (state.seat) putBeacon(selB, state.seat);
   state.mode = 'flying'; state.flying = true; flyTo(stationShot(PROGRAM[scrI].id), 1.5, arrive, false);
@@ -1526,7 +1718,7 @@ actBtns.forEach(b => b.addEventListener('click', e => {
 let botNext = 2.5;
 function botStep() {
   if (clock < botNext || state.mode === 'intro' || PROGRAM[scrI].id !== 'playset') return;
-  botNext = clock + 2.2 + Math.random() * 2.4;
+  botNext = clock + 5 + Math.random() * 4;
   const s = bots[(Math.random() * bots.length) | 0]; if (!s) return;
   const r = Math.random(); act(r < .58 ? 'place' : r < .74 ? 'light' : r < .86 ? 'pixel' : 'cheer', s);
 }
@@ -1551,7 +1743,7 @@ function go(x, opts = {}) {
     b.classList.toggle('on', j === i);
     if (!opts.instant && !RMo && (j === i || j === from)) b.querySelectorAll('.lt').forEach((l, q) => { l.classList.remove('flip'); void l.offsetWidth; l.style.animationDelay = (q * .035) + 's'; l.classList.add('flip') });
   });
-  markStills(P.id);
+  markStills(P.id); hideSeats(arcadeSeats, P.id === 'arcade'); if (P.id !== 'playset') tourStop();
   if (!opts.instant) { trans = { t0: clock, from, to: i }; tick(.7, .1) }
   if (P.id !== 'playset') { rig.visible = false; tkA = null; lap.visible = false; lapLight.intensity = 0; setHover(null) }
   if (book.visible) closeProgram();
@@ -1706,14 +1898,14 @@ function frame(now) {
   const flick = playing && !RMo ? .94 + Math.random() * .06 : .97;
   const scrB = PJ * flick * (1 + ck * .12 + lk * .08);
   screenMat.color.setRGB(1.02 * scrB, 1.0 * scrB, .97 * scrB);
-  screenSpot.intensity = 70 * scrB;
+  screenSpot.intensity = 48 * scrB;
   hemi.intensity = .1 + H * .9; house.intensity = H * 60; key.intensity = .4 + H * .6;
   const pulse = (1 + ck * (.5 + .5 * Math.sin(clock * 9)) + lk * .5) * (1 - .55 * DIP);
   sconceLights.forEach(L => L.intensity = (4.5 + H * 6) * pulse);
   shadeMat.color.setRGB(2.1 * pulse, 1.25 * pulse, .66 * pulse); washMat.color.setRGB(.5 * pulse * (1 + H * .6), .36 * pulse * (1 + H * .6), .26 * pulse * (1 + H * .6));
-  { const st = stands[PROGRAM[scrI].id]; if (st) { const s = st.spot; if (standSpot.userData.for !== s) { standSpot.userData.for = s; standSpot.position.copy(s.position); standSpot.target.position.copy(s.target); standSpot.angle = s.angle } standSpot.intensity = s.I * (1 - .4 * DIP) } else standSpot.intensity = 0 }
+  { const st = stands[PROGRAM[scrI].id]; if (st) { const s = st.spot; if (standSpot.userData.for !== s) { standSpot.userData.for = s; standSpot.position.copy(s.position); standSpot.target.position.copy(s.target); standSpot.angle = s.angle; standSpot.penumbra = s.penumbra ?? .75 } standSpot.intensity = s.I * (1 - .4 * DIP) } else standSpot.intensity = 0 }
   if (frameN % 20 === 0) for (const r of plaques) { if (r.engraved && r.el.style.display !== 'none' && r.el.isConnected && r.el.scrollHeight > r.el.clientHeight + 1) fitPlate(r, r.el.scrollHeight + 16) }
-  for (const r of plaques) { if (!r.engraved) continue; const own = PROGRAM[scrI].id === r.id && !book.visible, m = own ? MX.plate : r.engraved; if (r.plate.material !== m) r.plate.material = m }
+  for (const r of plaques) { if (!r.engraved) continue; const own = PROGRAM[scrI].id === r.id && !book.visible, m = own ? (r.ownMat || MX.plate) : r.engraved; if (r.plate.material !== m) r.plate.material = m }
   if (fpsEl && frameN % 15 === 0) fpsEl.textContent = `${ftAvg.toFixed(1)} ms · ${Math.round(1000 / Math.max(1, ftAvg))} fps · tier ${tier}`;
   ftAvg = lerp(ftAvg, Math.min(realMs, 1000), .12);
   if (!lockQ && state.mode !== 'intro' && now - bootT > 5000 && tier < 3) { slowFor = ftAvg > 22 ? slowFor + realMs / 1000 : Math.max(0, slowFor - realMs / 1000); if (slowFor > 2) { setTier(tier + 1); slowFor = 0; ftAvg = 16 } }
@@ -1742,7 +1934,7 @@ function frame(now) {
   const inPlay = PROGRAM[scrI].id === 'playset' && state.mode !== 'intro';
   joinN = inPlay ? Math.min(joinOrder.length, joinN + raw * 9) : Math.max(0, joinN - raw * 30);
   const jn = Math.floor(joinN);
-  if (jn !== joinShown) { joinOrder.forEach((s, q) => seatLights.setColorAt(s.i, q < jn ? ONC : OFF)); if (state.seat) seatLights.setColorAt(state.seat.i, inPlay ? ONC : OFF); seatLights.instanceColor.needsUpdate = true; joinShown = jn; $('nWatch').textContent = jn + (state.seat && state.sitPref ? 1 : 0) }
+  if (jn !== joinShown) { joinOrder.forEach((s, q) => seatLights.setColorAt(s.i, q < jn ? ONC : OFF)); if (state.seat) seatLights.setColorAt(state.seat.i, inPlay ? ONC : OFF); seatLights.instanceColor.needsUpdate = true; joinShown = jn; $('nWatch').textContent = jn + (state.seat && state.sitPref ? 1 : 0); $('nPlay').textContent = PLAYERS.length + (state.entered && sitting() ? 1 : 0) }
 
   // your seat: ticket emerges from the dispenser, then settles (curled) in front of you
   if (tkA) {
@@ -1800,7 +1992,7 @@ function frame(now) {
     g.el.style.transform = `translate(${sr.left + (tmpP.x + 1) / 2 * W}px,${sr.top + (1 - tmpP.y) / 2 * Hh - k * 34}px) translate(-50%,-100%)`;
   }
 
-  botStep();
+  botStep(); playersFrame(now, raw); tourFrame();
   const _t0 = performance.now(); if (now - lastDraw > 30) { drawScreen(Math.min(.1, (now - lastDraw) / 1000)); lastDraw = now }
   const _t1 = performance.now(); composer.render(dt);
   const _t2 = performance.now(); syncPanels(); css3.render(cssScene, camera); const _t3 = performance.now();
@@ -1810,7 +2002,7 @@ function frame(now) {
 
 function resize() {
   const w = vw(), hh = vh(); camera.aspect = w / hh; camera.updateProjectionMatrix();
-  renderer.setSize(w, hh, false); composer.setSize(w, hh); bloom.setSize(Math.round(w / 2.6), Math.round(hh / 2.6)); css3.setSize(w, hh);
+  renderer.setSize(w, hh, false); composer.setSize(w, hh); bloom.setSize(Math.round(w / 4), Math.round(hh / 4)); css3.setSize(w, hh);
   if (!fly && !sitting()) { const s = stationShot(PROGRAM[scrI].id); shot.pos.copy(s.pos); shot.look.copy(s.look); shot.fovH = s.fovH }
 }
 addEventListener('resize', resize);
@@ -1834,8 +2026,8 @@ window.__cinema = {
   go(x) { window.__finishIntro && window.__finishIntro(); return go(x) }, program: PROGRAM.map(p => p.id),
   booklet(open = true, id) { open ? openBooklet(id) : closeBooklet() },
   program3d(open = true, page = 0) { open ? openProgram(page) : closeProgram() }, flip(n) { flipTo(n) },
-  full3d(on = true) { setFull3d(on) }, quality(t) { setTier(t) },
-  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: joinShown, frames: frameN, tier, frameMs: Math.round(ftAvg), full3d, book: book.visible, page: bookCur, celebrating: completeT > 0 && clock - completeT < 6.5 } },
+  full3d(on = true) { setFull3d(on) }, chart() { chartView() }, focus(n) { const p = PLAYERS.find(q => q.name === n); if (p) focusPlayer(p) }, tour() { tourStart() }, players: PLAYERS.map(p => `${p.name} · ${p.label} · ${p.dev}`), quality(t) { setTier(t) },
+  get state() { return { screening: PROGRAM[scrI].id, mode: state.mode, tour: tour ? tour.mode + (tour.p ? ':' + tour.p.name : '') : null, seat: state.seat ? labelOf(state.seat) : null, progress: state.progress, need: NEED, actions: state.actions, flying: state.flying, watching: joinShown, frames: frameN, tier, frameMs: Math.round(ftAvg), full3d, book: book.visible, page: bookCur, celebrating: completeT > 0 && clock - completeT < 6.5 } },
 };
 </script>
 
