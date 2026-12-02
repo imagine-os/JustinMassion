@@ -19,6 +19,8 @@
     { id: 'n', label: 'N', name: 'Night desktop', path: 'n/' },
     { id: 'o', label: 'O', name: 'World run', path: 'o/' },
     { id: 'p', label: 'P', name: 'Playset cinema', path: 'p/' },
+    { id: 'q', label: 'Q', name: 'Sky studio', path: 'q/' },
+    { id: 'r', label: 'R', name: 'Collector\'s desk', path: 'r/' },
   ];
   const me = document.currentScript;
   const root = (me && me.dataset.root) || '';
